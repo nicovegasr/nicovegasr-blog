@@ -1,9 +1,9 @@
 # Project instructions
 
-- Before any work on this blog, read and follow
-  [`studio/AGENTS.md`](studio/AGENTS.md), in the private studio repository
-  checked out in `studio/`. It holds the editorial, image and working-material
-  rules. If `studio/` is missing, ask for that checkout before starting.
+- This blog is worked on from the author's workspace, where the private studio
+  repository lives at `../../content/studio/`. Before any work, read and follow
+  [`../../content/studio/AGENTS.md`](../../content/studio/AGENTS.md): it holds the
+  editorial, image and working-material rules. If it is missing, ask for it.
 - This repository holds only what the published site uses and its
-  documentation; drafts, proposals and any other working material live in
-  `studio/`.
+  documentation; drafts, proposals and any other working material live in the
+  studio repository.
