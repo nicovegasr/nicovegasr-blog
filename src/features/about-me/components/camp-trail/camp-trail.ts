@@ -47,6 +47,8 @@ const start = (root: HTMLElement, stage: HTMLElement, content: TrailContent, roo
   const group = collectBindings(stage, null);
   let values: Bindings = trailFrame(state, content, greeting, actions);
   bindEvents(stage, () => values);
+  // Painted now, not on the next frame: until then the stage stays hidden (is-ready).
+  applyBindings(group, values);
 
   // The header is fixed: the scene takes the space left under it.
   const header = document.querySelector('.site-header');

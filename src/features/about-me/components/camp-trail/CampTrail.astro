@@ -73,6 +73,11 @@ const { locale, copy, content, github } = Astro.props;
       display: none;
     }
 
+    /* Until the script paints the first frame every piece of the trail would show at once, unplaced. */
+    :global(.js) .camp-trail:not(.is-ready) .camp-sticky {
+      visibility: hidden;
+    }
+
     /* 100vw includes the scrollbar: without this the page scrolls sideways. */
     :global(html.js:has([data-camp-trail])) {
       overflow-x: clip;
