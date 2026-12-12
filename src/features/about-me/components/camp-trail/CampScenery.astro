@@ -37,6 +37,7 @@ const FIREFLIES = [
   [560, 470, 2.6],
 ] as const;
 const flameStyle = (duration: number, delay = 0) => `animation:ct-flameA ${duration}s ${delay}s ease-in-out infinite`;
+import CampDesk from './CampDesk.astro';
 ---
 
 <div data-s="sceneA">
@@ -367,6 +368,7 @@ const flameStyle = (duration: number, delay = 0) => `animation:ct-flameA ${durat
       </div>
     </template>
   </div>
+  <CampDesk label={copy.deskToggle} />
 </div>
 
 <style>

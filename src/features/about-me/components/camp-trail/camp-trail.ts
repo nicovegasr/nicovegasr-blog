@@ -8,6 +8,7 @@ import {
   initialTrailState,
   stokeFire,
   throwStoneAt,
+  toggleDesk,
   type Bindings,
   type TrailState,
 } from './scene/trail-state';
@@ -43,6 +44,7 @@ const start = (root: HTMLElement, stage: HTMLElement, content: TrailContent) => 
   const actions: TrailActions = {
     stokeFire: () => act(stokeFire),
     throwStoneAt: (bush) => act((current) => throwStoneAt(current, bush)),
+    toggleDesk: () => act(toggleDesk),
   };
   const greeting = greetingFor(new Date().getHours(), content.greetings);
   const group = collectBindings(stage, null);

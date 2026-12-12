@@ -12,6 +12,7 @@ export type AchievementSection = (typeof SECTIONS)[number];
 export const ACHIEVEMENTS = [
   'home/heat',
   'home/watcher',
+  'home/desk',
   'async-chaos/brave',
   'async-chaos/survivor',
   'async-chaos/identity',
@@ -32,6 +33,7 @@ type Place = 'home' | 'queue' | 'worker-steps' | 'scaling';
 const PLACE: Record<AchievementId, Place> = {
   'home/heat': 'home',
   'home/watcher': 'home',
+  'home/desk': 'home',
   'async-chaos/brave': 'queue',
   'async-chaos/survivor': 'queue',
   'async-chaos/identity': 'queue',
@@ -70,6 +72,7 @@ export const achievementCopy = defineCopy<CatalogueCopy>({
     names: {
       'home/heat': 'Qué calor',
       'home/watcher': 'Observador',
+      'home/desk': 'De pie',
       'async-chaos/brave': 'De perdidos al río',
       'async-chaos/survivor': 'Superviviente',
       'async-chaos/identity': 'Te conozco',
@@ -90,6 +93,7 @@ export const achievementCopy = defineCopy<CatalogueCopy>({
     names: {
       'home/heat': 'So hot',
       'home/watcher': 'Observant',
+      'home/desk': 'Stand up',
       'async-chaos/brave': 'No guts, no glory',
       'async-chaos/survivor': 'Survivor',
       'async-chaos/identity': 'I know you',

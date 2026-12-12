@@ -2,10 +2,11 @@ import { clamp01, fixed } from './motion';
 import type { Bindings } from './trail-state';
 
 /**
- * The camp's two easter eggs, as achievements: stoking the fire until it rains and waking the wolf.
+ * The home's easter eggs, as achievements: stoking the fire until it rains, waking the wolf and
+ * working the standing desk at the end of the trail.
  * They are kept in the browser, so they stay unlocked on the next visit.
  */
-export const ACHIEVEMENTS = ['heat', 'watcher'] as const;
+export const ACHIEVEMENTS = ['heat', 'watcher', 'desk'] as const;
 export type AchievementId = (typeof ACHIEVEMENTS)[number];
 
 export const isAchievement = (value: unknown): value is AchievementId => ACHIEVEMENTS.some((id) => id === value);

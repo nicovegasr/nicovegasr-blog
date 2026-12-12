@@ -16,6 +16,7 @@ import { weather } from './weather';
 export type TrailActions = {
   readonly stokeFire: () => void;
   readonly throwStoneAt: (bush: number) => void;
+  readonly toggleDesk: () => void;
 };
 
 const sprite = (sheet: string, cell: string, face: number, opacity: number) =>
@@ -95,7 +96,7 @@ export const trailFrame = (
   const parts: Record<Exclude<ReturnType<typeof sceneAt>, 'camp'>, ScenePaint> = {
     descent: descentScene(T, content.contributions, content.titles.contributions),
     staircase: staircaseScene(T, content.milestones, content.titles.timeline),
-    moor: moorScene(T, content.skills, content.titles, content.explainers, content.hasGitHub),
+    moor: moorScene(T, content.skills, content.titles, content.explainers, content.hasGitHub, { down: state.deskDown }),
   };
   const current = scene === 'camp' ? { mascot: camp.mascot, panel: EMPTY_PANEL } : parts[scene];
 
@@ -113,5 +114,6 @@ export const trailFrame = (
     poke: () => actions.stokeFire(),
     hit0: () => actions.throwStoneAt(0),
     hit1: () => actions.throwStoneAt(1),
+    desk: () => actions.toggleDesk(),
   };
 };

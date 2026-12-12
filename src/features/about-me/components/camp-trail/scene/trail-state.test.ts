@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIRE_UNTIL_RAIN, advance, initialTrailState, stokeFire, throwStoneAt } from './trail-state';
+import { FIRE_UNTIL_RAIN, advance, initialTrailState, stokeFire, throwStoneAt, toggleDesk } from './trail-state';
 
 describe('the camp easter eggs', () => {
   it('brings the rain after stoking the fire enough times, and then the fire takes no more', () => {
@@ -27,6 +27,13 @@ describe('the camp easter eggs', () => {
     expect(woken).toMatchObject({ wolf: 1, wolfTime: 0 });
     expect(throwStoneAt(woken, 0)).toBe(woken);
     expect(advance({ ...woken, wolfTime: 6 }, 0.1)).toMatchObject({ wolf: -1, wolfTime: 0 });
+  });
+
+  it('the keypad lowers and raises the desk, and working it is an achievement', () => {
+    const lowered = toggleDesk(initialTrailState());
+    expect(lowered.deskDown).toBe(true);
+    expect(lowered.achievements.unlocked).toContain('desk');
+    expect(toggleDesk(lowered).deskDown).toBe(false);
   });
 
   it('keeps the clock running for the camp life', () => {

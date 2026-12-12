@@ -9,6 +9,7 @@ export const SPRITES = {
   tent: `${CAMP_IMAGES}/nico-tienda.webp`,
   moose: `${CAMP_IMAGES}/alce.webp`,
   wolf: `${CAMP_IMAGES}/lobo.webp`,
+  desk: `${CAMP_IMAGES}/nico-escritorio.webp`,
 } as const;
 
 const SKILL_COSTUMES = {

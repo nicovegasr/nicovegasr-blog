@@ -28,6 +28,8 @@ export type TrailState = {
   /** Bush a stone was thrown at, or -1. */
   wolf: number;
   wolfTime: number;
+  /** The reader lowered the standing desk at the end of the trail. */
+  deskDown: boolean;
   achievements: AchievementState;
 };
 
@@ -39,6 +41,7 @@ export const initialTrailState = (unlocked: readonly AchievementId[] = []): Trai
   rainTime: 0,
   wolf: -1,
   wolfTime: 0,
+  deskDown: false,
   achievements: initialAchievements(unlocked),
 });
 
@@ -75,3 +78,10 @@ export const stokeFire = (state: TrailState): TrailState => {
 
 export const throwStoneAt = (state: TrailState, bush: number): TrailState =>
   state.wolf < 0 ? { ...state, wolf: bush, wolfTime: 0, achievements: unlock(state.achievements, 'watcher') } : state;
+
+/** The desk's keypad: up to type standing, down again. Working it is an achievement. */
+export const toggleDesk = (state: TrailState): TrailState => ({
+  ...state,
+  deskDown: !state.deskDown,
+  achievements: unlock(state.achievements, 'desk'),
+});

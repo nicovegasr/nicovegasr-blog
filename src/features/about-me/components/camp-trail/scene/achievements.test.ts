@@ -33,9 +33,9 @@ describe('the camp achievements', () => {
   });
 
   it('slides the notice in only while there is one to announce', () => {
-    expect(achievementBindings(initialAchievements()).toast).toEqual({ heat: false, watcher: false });
+    expect(achievementBindings(initialAchievements()).toast).toEqual({ heat: false, watcher: false, desk: false });
     const shown = achievementBindings({ ...unlock(initialAchievements(), 'watcher'), toastTime: 1 });
-    expect(shown.toast).toEqual({ heat: false, watcher: true });
+    expect(shown.toast).toEqual({ heat: false, watcher: true, desk: false });
     expect(shown.toastS).toContain('opacity:1');
   });
 });

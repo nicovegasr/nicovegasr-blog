@@ -1,0 +1,123 @@
+---
+// The end of the trail: my standing desk, next to the GitHub board. The mascot raises it and
+// starts typing; its keypad raises or lowers it (an achievement). Height and pose come from the
+// bindings (scene/desk.ts); only the static drawing lives here.
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="desk" data-s="deskS">
+  <div class="legs" data-s="deskLegsS">
+    <span class="leg"></span>
+    <span class="leg"></span>
+  </div>
+  <span class="glow" data-s="deskTopS"></span>
+  <img class="top" src="/images/camp/escritorio.webp" alt="" width="260" height="150" data-s="deskTopS" />
+  <button type="button" class="keypad" aria-label={label} data-s="deskKeysS" data-on="click:desk"></button>
+</div>
+
+<style>
+  .desk {
+    position: absolute;
+    top: 0;
+    width: 260px;
+    height: 720px;
+    pointer-events: none;
+  }
+
+  .top,
+  .glow {
+    position: absolute;
+    left: 0;
+    width: 260px;
+    height: 150px;
+  }
+
+  .glow {
+    display: none;
+  }
+
+  /* Lowering or raising it from the keypad takes a moment, like the real one. */
+  .top,
+  .glow,
+  .legs,
+  .keypad {
+    transition:
+      top 0.7s ease-in-out,
+      height 0.7s ease-in-out;
+  }
+
+  .legs {
+    position: absolute;
+    left: 38px;
+    width: 184px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .leg {
+    position: relative;
+    width: 10px;
+    height: 100%;
+    border: 2px solid var(--camp-edge);
+    border-block: 0;
+    background: #3a3a3c;
+  }
+
+  .leg::after {
+    position: absolute;
+    bottom: 0;
+    left: -20px;
+    width: 46px;
+    height: 7px;
+    border: 2px solid var(--camp-edge);
+    border-radius: 4px;
+    background: #3a3a3c;
+    content: '';
+  }
+
+  .keypad {
+    position: absolute;
+    left: 216px;
+    width: 44px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .keypad:focus-visible {
+    outline: 3px solid var(--camp-ink);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* At night the screens light the desk and whoever works at it. */
+  :global(:root[data-theme='dark']) .top {
+    filter: url('#ct-moonlit');
+  }
+
+  :global(:root[data-theme='dark']) .leg,
+  :global(:root[data-theme='dark']) .leg::after {
+    background: #1e2233;
+  }
+
+  :global(:root[data-theme='dark']) .glow {
+    display: block;
+    width: 420px;
+    height: 300px;
+    margin: -40px 0 0 -80px;
+    background: radial-gradient(
+      closest-side,
+      rgb(120 220 230 / 0.38),
+      rgb(120 200 230 / 0.12) 60%,
+      rgb(120 200 230 / 0)
+    );
+    mix-blend-mode: screen;
+  }
+</style>
