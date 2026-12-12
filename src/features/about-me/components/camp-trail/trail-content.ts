@@ -35,7 +35,7 @@ export type TrailContent = {
   readonly hasGitHub: boolean;
 };
 
-export const toMilestone = (entry: TimelineEntry): Milestone => ({
+const toMilestone = (entry: TimelineEntry): Milestone => ({
   year: String(entry.startDate.getUTCFullYear()),
   title: entry.title,
   detail: entry.summary ?? '',

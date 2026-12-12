@@ -30,7 +30,7 @@ const MIST = [
 ] as const;
 
 /** How closed the clouds are, from 0 (clear) to 1 (covering everything). */
-export const cloudCover = (T: number): number => {
+const cloudCover = (T: number): number => {
   if (T < TRAIL.cloudsClose) return 0;
   if (T < TRAIL.campEnd) return ease((T - TRAIL.cloudsClose) / (TRAIL.campEnd - TRAIL.cloudsClose));
   if (T < TRAIL.cloudsOpen) return 1;

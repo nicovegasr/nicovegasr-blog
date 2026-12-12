@@ -24,16 +24,13 @@ import { STAGE } from './scene/scene-parts';
  * content as a plain, stacked page (see CampTrail.astro).
  */
 
-/** Keep in sync with the media query in CampTrail.astro. */
-
 const savedAchievements = (): AchievementId[] =>
   unlockedAchievements().flatMap((id) => {
     const local = id.replace(/^home\//, '');
     return id.startsWith('home/') && isAchievement(local) ? [local] : [];
   });
 
-const start = (root: HTMLElement, stage: HTMLElement, content: TrailContent) => {
-  const roomy = window.matchMedia(ROOMY_MEDIA);
+const start = (root: HTMLElement, stage: HTMLElement, content: TrailContent, roomy: MediaQueryList) => {
   let state = initialTrailState(savedAchievements());
   const act = (change: (current: TrailState) => TrailState) => {
     const before = state.achievements.unlocked;
@@ -85,6 +82,6 @@ if (root && stage && data) {
   const content = JSON.parse(data) as TrailContent;
   const roomy = window.matchMedia(ROOMY_MEDIA);
   // A phone that turns sideways, or a window made larger, gets the trail when it fits.
-  if (roomy.matches) start(root, stage, content);
-  else roomy.addEventListener('change', () => start(root, stage, content), { once: true });
+  if (roomy.matches) start(root, stage, content, roomy);
+  else roomy.addEventListener('change', () => start(root, stage, content, roomy), { once: true });
 }

@@ -35,7 +35,7 @@ const FIRE_POSES: readonly (readonly [stoked: number, cell: number])[] = [
   [2, 0],
 ];
 
-/** Hero text, photo and scroll cue leave as the clouds come. */
+/** The hero text, the portrait and its links leave as the clouds come (the scroll cue fades on its own, a little earlier). */
 const heroLeaving = (T: number) => window01(T, 3.7, 0.5);
 
 /**
