@@ -64,7 +64,7 @@ const { label } = Astro.props;
     height: 100%;
     border: 2px solid var(--camp-edge);
     border-block: 0;
-    background: #3a3a3c;
+    background: var(--camp-steel);
   }
 
   .leg::after {
@@ -75,7 +75,7 @@ const { label } = Astro.props;
     height: 7px;
     border: 2px solid var(--camp-edge);
     border-radius: 4px;
-    background: #3a3a3c;
+    background: var(--camp-steel);
     content: '';
   }
 
@@ -100,11 +100,6 @@ const { label } = Astro.props;
   /* At night the screens light the desk and whoever works at it. */
   :global(:root[data-theme='dark']) .top {
     filter: url('#ct-moonlit');
-  }
-
-  :global(:root[data-theme='dark']) .leg,
-  :global(:root[data-theme='dark']) .leg::after {
-    background: #1e2233;
   }
 
   :global(:root[data-theme='dark']) .glow {
