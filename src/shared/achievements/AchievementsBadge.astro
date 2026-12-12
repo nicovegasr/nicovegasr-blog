@@ -79,18 +79,16 @@ const sections = SECTIONS.map((section) => ({
 <script>
   import { ACHIEVEMENTS, achievementCopy, sectionOf } from './catalogue';
   import { ACHIEVEMENTS_CHANGED, unlockedAchievements } from './store';
-  import type { Locale } from '@/i18n/locale';
+  import { localeFrom } from '@/i18n/locale';
 
   const paint = () => {
     const unlocked = unlockedAchievements();
     for (const root of document.querySelectorAll<HTMLElement>('[data-site-achievements]')) {
-      const copy = achievementCopy(root.dataset.locale === 'en' ? 'en' : ('es' satisfies Locale));
-      const total = `${unlocked.length}/${ACHIEVEMENTS.length}`;
-      root.querySelector('[data-count]')!.textContent = total;
-      root.querySelector('[data-total]')!.textContent = copy.count(unlocked.length, ACHIEVEMENTS.length);
-      root
-        .querySelector('.badge')!
-        .setAttribute('aria-label', `${copy.title}: ${copy.count(unlocked.length, ACHIEVEMENTS.length)}`);
+      const copy = achievementCopy(localeFrom(root.dataset.locale));
+      const count = copy.count(unlocked.length, ACHIEVEMENTS.length);
+      root.querySelector('[data-count]')!.textContent = `${unlocked.length}/${ACHIEVEMENTS.length}`;
+      root.querySelector('[data-total]')!.textContent = count;
+      root.querySelector('.badge')!.setAttribute('aria-label', `${copy.title}: ${count}`);
       for (const counter of root.querySelectorAll<HTMLElement>('[data-section-count]')) {
         const ids = ACHIEVEMENTS.filter((id) => sectionOf(id) === counter.dataset.sectionCount);
         counter.textContent = `${ids.filter((id) => unlocked.some((done) => done === id)).length}/${ids.length}`;
