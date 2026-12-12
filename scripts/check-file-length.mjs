@@ -2,11 +2,11 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 /**
- * ESLint's max-lines only sees TypeScript: this holds stylesheets and Astro components
- * to the same limit, counting non-blank lines like ESLint's skipBlankLines.
+ * ESLint's max-lines already holds TypeScript and Astro components to 500 lines; this holds
+ * stylesheets to the same limit, counting non-blank lines like ESLint's skipBlankLines.
  */
 const MAXIMUM_LINES_PER_FILE = 500;
-const CHECKED_EXTENSIONS = ['.css', '.astro'];
+const CHECKED_EXTENSIONS = ['.css'];
 
 const checkedEntries = (await readdir('src', { recursive: true }))
   .filter((path) => CHECKED_EXTENSIONS.some((extension) => path.endsWith(extension)))

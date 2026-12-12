@@ -6,6 +6,8 @@
 export const TRAIL = {
   /** The clouds start closing over the camp… */
   cloudsClose: 4.3,
+  /** …hide it enough here that the camp stops being the scene (no more wind, no more stones)… */
+  campLeft: 5,
   /** …cover it completely here, when the camp gives way to the descent… */
   campEnd: 5.15,
   /** …and open again from here. */
@@ -25,7 +27,7 @@ export const trailLength = (hasGitHub: boolean): number => (hasGitHub ? 80 : 72)
 export type SceneName = 'camp' | 'descent' | 'staircase' | 'moor';
 
 export const sceneAt = (T: number): SceneName => {
-  if (T < 5) return 'camp';
+  if (T < TRAIL.campLeft) return 'camp';
   if (T >= TRAIL.moorStart) return 'moor';
   if (T >= TRAIL.staircaseStart) return 'staircase';
   return 'descent';

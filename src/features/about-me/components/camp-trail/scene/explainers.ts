@@ -8,7 +8,7 @@ import { PALETTE } from './scene-parts';
  * a result and a drawing that plays as `progress` goes from 0 to 1.
  */
 
-/** A box of the drawing: its place and look (`s`), its text (`t`) and its kind of box (`k`, styled in CampStage.astro). */
+/** A box of the drawing: its place and look (`s`), its text (`t`) and its kind of box (`k`, styled in TrailExplainer.astro). */
 type Box = { readonly s: string; readonly t: string; readonly k: Kind };
 /** `label`: centred small text; `card`: a label with a frame; `start`/`end` push the text to one side. */
 type Kind = '' | 'label' | 'label start' | 'label end' | 'card';

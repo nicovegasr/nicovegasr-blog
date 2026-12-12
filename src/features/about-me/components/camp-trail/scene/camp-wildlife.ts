@@ -2,6 +2,7 @@ import { SPRITE_CELL, clamp01, fixed, lerp, polyline, placeAlong, px, spriteCell
 import type { Point } from './motion';
 import { STAGE } from './scene-parts';
 import type { Bindings, TrailState } from './trail-state';
+import { sceneAt } from './trail-timeline';
 
 /** What lives around the camp: a moose that comes to drink and a wolf hiding in the bushes. */
 
@@ -134,6 +135,6 @@ export const campWildlife = (state: TrailState): Bindings => {
     wolfOn: state.wolf >= 0,
     ...(first === undefined ? {} : { bush0: eyes(first, 19, 4, state, 0) }),
     ...(second === undefined ? {} : { bush1: eyes(second, 23, 12, state, 1) }),
-    gusting: state.T < 5 && !state.raining,
+    gusting: sceneAt(state.T) === 'camp' && !state.raining,
   };
 };
