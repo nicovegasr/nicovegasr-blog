@@ -1,13 +1,32 @@
 import { clamp01, ease, fixed, glide, lerp, polyline, placeAlong, px, spriteCell, walkCell, window01 } from './motion';
 import type { Point } from './motion';
-import { REACTION, SPRITES, STANDING, mascotPose, type MascotPose } from './scene-parts';
+import { FEET, REACTION, SPRITES, STANDING, mascotPose, type MascotPose } from './scene-parts';
 import type { Bindings, TrailState } from './trail-state';
+import { TRAIL, sceneAt } from './trail-timeline';
 
 /** The camp: the postcard the page opens on, with the fire, the rain and the tent. */
 
-const CAMPFIRE = { x: 712, y: 612 };
-const TENT_DOOR: Point = [223, 628];
-const AT_THE_FIRE = { x: 744, y: 540 };
+/** Where things stand in the camp picture. */
+const CAMP = {
+  /** The fire: the poke target grows around this point (scenery/CampLandscape.astro draws the flames on its x). */
+  fire: { x: 712, y: 612 },
+  /** The mascot's cell beside the fire; each stoke past the third moves it `stokeStep` further from the flames. */
+  atTheFire: { x: 744, y: 540 },
+  stokeStep: 14,
+  /** Under the rain: down to the front of the fire (y 676), along it and up to the tent's door. */
+  frontOfFire: 676,
+  toTheTent: [
+    [330, 676],
+    [258, 648],
+    [223, 628],
+  ] as readonly Point[],
+  /** The tent's flaps: their top, the bottom corners they close from and the doorstep they close along. */
+  flapTop: [224, 549] as Point,
+  flapLeft: [196, 621] as Point,
+  flapRight: [251, 623] as Point,
+  doorstep: 623,
+} as const;
+
 /** Fire poses of the mascot, by how many times the fire has been stoked. */
 const FIRE_POSES: readonly (readonly [stoked: number, cell: number])[] = [
   [8, 3],
@@ -36,13 +55,13 @@ const RAIN = {
 type TentScene = { readonly mascot: MascotPose; readonly mask: boolean; readonly door: number };
 
 const toTheTent = (from: { x: number; y: number }, rainTime: number): TentScene => {
-  const feet: Point = [from.x + 64, from.y + 113];
-  const path = polyline([feet, [feet[0] - 110, 676], [330, 676], [258, 648], TENT_DOOR]);
+  const feet: Point = [from.x + FEET.x, from.y + FEET.y];
+  const path = polyline([feet, [feet[0] - 110, CAMP.frontOfFire], ...CAMP.toTheTent]);
   const walkLength = path.total / RAIN.speed;
   const walked = path.total * glide(window01(rainTime, RAIN.walkFrom, walkLength));
   const place = placeAlong(path, walked);
   const arrived = rainTime - RAIN.walkFrom - walkLength;
-  const base = { x: place.x - 64, y: place.y - 113, scale: lerp(1, 0.8, walked / path.total) };
+  const base = { x: place.x - FEET.x, y: place.y - FEET.y, scale: lerp(1, 0.8, walked / path.total) };
 
   if (rainTime < RAIN.walkFrom) {
     return {
@@ -106,7 +125,7 @@ const campMascot = (state: TrailState, greeting: string): TentScene => {
   const { T, fire, raining, rainTime } = state;
   const greetingScale = window01(state.clock, 0.8, 0.25) * (1 - window01(T, 3.6, 0.3));
   const firePose = raining && rainTime < RAIN.turn ? 4 : FIRE_POSES.find(([stoked]) => fire >= stoked)?.[1];
-  const at = { x: AT_THE_FIRE.x + Math.max(0, fire - 3) * 14, y: AT_THE_FIRE.y };
+  const at = { x: CAMP.atTheFire.x + Math.max(0, fire - 3) * CAMP.stokeStep, y: CAMP.atTheFire.y };
 
   if (raining && rainTime >= RAIN.turn) return toTheTent(at, rainTime);
   return {
@@ -121,10 +140,16 @@ const campMascot = (state: TrailState, greeting: string): TentScene => {
   };
 };
 
+/** A flap of the tent's door, from its top to its corner, closing `closed` px towards the middle. */
+const flap = ([cornerX, cornerY]: Point, closed: number): string => {
+  const [topX, topY] = CAMP.flapTop;
+  return `M${topX} ${topY} L${cornerX} ${cornerY} L${fixed(cornerX + closed, 1)} ${CAMP.doorstep} Z`;
+};
+
 export const campScene = (state: TrailState, greeting: string): { bindings: Bindings; mascot: MascotPose } => {
   const { T, fire, raining, rainTime } = state;
-  const atCamp = T < 5;
-  const gone = T >= 5.15;
+  const atCamp = sceneAt(T) === 'camp';
+  const gone = T >= TRAIL.campEnd;
   const douse = raining ? clamp01(rainTime / 1.4) : 0;
   const fireScale = (1 + 0.22 * fire) * (1 - douse);
   const pokeScale = Math.max(1, fireScale);
@@ -141,15 +166,15 @@ export const campScene = (state: TrailState, greeting: string): { bindings: Bind
       smokeW: `opacity:${raining && rainTime > 1.4 ? 0 : 1}`,
       fireS: `transform:scale(${fixed(fireScale, 3)});opacity:${fixed(1 - douse * 0.9)}`,
       pokeS:
-        `left:${px(CAMPFIRE.x - 40 * pokeScale)};top:${px(CAMPFIRE.y - 70 * pokeScale)};` +
+        `left:${px(CAMP.fire.x - 40 * pokeScale)};top:${px(CAMP.fire.y - 70 * pokeScale)};` +
         `width:${px(80 * pokeScale)};height:${px(76 * pokeScale)};cursor:${raining ? 'default' : 'pointer'}`,
       tentMaskS: `display:${mask && atCamp ? 'block' : 'none'}`,
       flapS: `opacity:${door > 0 && atCamp ? 1 : 0}`,
-      flapL: `M224 549 L196 621 L${fixed(196 + 28 * doorClosing, 1)} 623 Z`,
-      flapR: `M224 549 L251 623 L${fixed(251 - 27 * doorClosing, 1)} 623 Z`,
+      flapL: flap(CAMP.flapLeft, 28 * doorClosing),
+      flapR: flap(CAMP.flapRight, -27 * doorClosing),
       zzzS: `opacity:${door >= 1 && atCamp ? 1 : 0}`,
       cueS: `opacity:${fixed(atCamp ? 1 - window01(T, 3.6, 0.35) : 0)}`,
-      rainVisible: raining && T < 5.15,
+      rainVisible: raining && !gone,
     },
   };
 };

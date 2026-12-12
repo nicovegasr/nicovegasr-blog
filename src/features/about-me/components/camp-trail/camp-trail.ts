@@ -16,6 +16,7 @@ import { trailLength } from './scene/trail-timeline';
 import type { TrailContent } from './trail-content';
 import { followScroll } from './trail-scroll';
 import { ROOMY_MEDIA } from './roomy';
+import { STAGE } from './scene/scene-parts';
 
 /**
  * Runs the trail: the scroll moves a 1280 × 720 scene scaled to fit under the header.
@@ -54,7 +55,7 @@ const start = (root: HTMLElement, stage: HTMLElement, content: TrailContent) => 
   const header = document.querySelector('.site-header');
   const fit = () => {
     const top = header?.getBoundingClientRect().height ?? 0;
-    const scale = Math.min(window.innerWidth / 1280, (window.innerHeight - top) / 720);
+    const scale = Math.min(window.innerWidth / STAGE.width, (window.innerHeight - top) / STAGE.height);
     root.style.setProperty('--camp-top', `${top}px`);
     stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
   };

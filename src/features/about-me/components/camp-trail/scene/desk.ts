@@ -15,6 +15,7 @@ export const DESK = {
   surface: 118,
   edge: 140,
   keys: 132,
+  /** Where the legs' feet rest: a little behind the mascot's feet (MOOR.ground). */
   ground: 585,
 } as const;
 

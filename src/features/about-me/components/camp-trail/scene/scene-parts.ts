@@ -2,6 +2,12 @@ import type { Bindings } from './trail-state';
 
 const CAMP_IMAGES = '/images/camp';
 
+/** The scene is drawn at this size and scaled to fit the screen (camp-trail.ts). */
+export const STAGE = { width: 1280, height: 720 } as const;
+
+/** From the top left of the mascot's 128 px cell to the point between its feet. */
+export const FEET = { x: 64, y: 113 } as const;
+
 export const SPRITES = {
   walk: `${CAMP_IMAGES}/nico-walk.webp`,
   reactions: `${CAMP_IMAGES}/nico-reactions.webp`,

@@ -14,7 +14,17 @@ import {
   window01,
 } from './motion';
 import type { Point } from './motion';
-import { EMPTY_PANEL, PALETTE, REACTION, SPRITES, counter, mascotPose, type ScenePaint } from './scene-parts';
+import {
+  EMPTY_PANEL,
+  FEET,
+  PALETTE,
+  REACTION,
+  SPRITES,
+  STAGE,
+  counter,
+  mascotPose,
+  type ScenePaint,
+} from './scene-parts';
 import { TRAIL } from './trail-timeline';
 
 /** The descent: a zigzag down the hill with a cairn for each thing I bring. */
@@ -29,6 +39,22 @@ const PATH: readonly Point[] = [
   [820, 1262],
 ];
 const LINE = polyline(PATH);
+
+/** The hill's layout: its drawing is as tall as `height` (scenery/DescentLandscape.astro). */
+const DESCENT = {
+  height: 1560,
+  /** The camera follows the mascot, keeping it this far from the top of the screen. */
+  mascotOnScreen: 380,
+  /** On the path the feet sit a little lower in the cell than on flat ground (FEET.y). */
+  feetY: 116,
+  /** A cairn stands beside its bend, on the outside: right of this x, it goes to the right. */
+  rightSide: 900,
+  /** From the bend to the cairn's centre, on each side, and from the bend up to the top of its box. */
+  toTheRight: 66,
+  toTheLeft: 76,
+  cairnTop: 98,
+} as const;
+
 const LEG = 2.6;
 const WALK = 1.2;
 const LAST_STOP = 13;
@@ -103,7 +129,7 @@ export const descentScene = (T: number, contributions: readonly Contribution[], 
   const [toX, toY] = pointAt(PATH, walk.leg + 1);
   const x = fromX + (toX - fromX) * walk.progress;
   const y = fromY + (toY - fromY) * walk.progress;
-  const camera = Math.max(0, Math.min(840, y - 380));
+  const camera = Math.max(0, Math.min(DESCENT.height - STAGE.height, y - DESCENT.mascotOnScreen));
   const travelled = (LINE.offsets[walk.leg] ?? 0) + (LINE.lengths[walk.leg] ?? 0) * walk.progress;
   const reached = time < LAST_STOP ? (walk.walking ? walk.leg - 1 : walk.leg) : contributions.length - 1;
   const contribution = contributions[reached];
@@ -111,8 +137,8 @@ export const descentScene = (T: number, contributions: readonly Contribution[], 
 
   return {
     mascot: mascotPose({
-      x: x - 64,
-      y: y - camera - 116,
+      x: x - FEET.x,
+      y: y - camera - DESCENT.feetY,
       face: walk.walking && toX < fromX ? -1 : 1,
       ...(walk.walking ? { cell: walkCell(T / 0.13) } : {}),
       ...(dwelling === undefined
@@ -142,14 +168,14 @@ export const descentScene = (T: number, contributions: readonly Contribution[], 
       offB: Math.round(LINE.total - travelled),
       cairns: contributions.map((_, index) => {
         const [cairnX, cairnY] = pointAt(PATH, index + 1);
-        const right = cairnX > 900;
-        const centre = right ? cairnX + 66 : cairnX - 76;
+        const right = cairnX > DESCENT.rightSide;
+        const centre = right ? cairnX + DESCENT.toTheRight : cairnX - DESCENT.toTheLeft;
         const arrival = LEG * index + WALK;
         const lit = time >= arrival;
         const rise = lit ? (time >= LAST_STOP ? 1 : clamp01(time - arrival)) : 0;
         return {
           n: String(index + 1).padStart(2, '0'),
-          box: `left:${centre - 40}px;top:${cairnY - 98}px`,
+          box: `left:${centre - 40}px;top:${cairnY - DESCENT.cairnTop}px`,
           glow: `opacity:${fixed(rise)}`,
           plate: lit && rise > 0.6 ? '#ffffff' : '#ece4d6',
           off: Math.round(120 * (1 - rise)),

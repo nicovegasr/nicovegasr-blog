@@ -31,11 +31,18 @@ export const sceneAt = (T: number): SceneName => {
   return 'descent';
 };
 
-/** On the moor: walking in, one stop per skill area, then the walk to the end. */
+/**
+ * On the moor: walking in, one stop per skill area, then the walk to the end.
+ * Times are seconds of trail; places are x on the moor's drawing (scenery/MoorLandscape.astro).
+ */
 export const MOOR = {
   walk: 1.1,
   dwell: 4.2,
+  /** The mascot walks in from off the left edge to the first station. */
+  enterFrom: -60,
   stations: [340, 760, 1180, 1600, 2020, 2440],
+  /** Each station's signpost stands this far to the right of the mascot. */
+  signOffset: 70,
   /** After the last station the mascot walks a little further to the contact card. */
   toContact: 220,
   contactWalk: 1.4,
@@ -47,6 +54,11 @@ export const MOOR = {
   boardOffset: 140,
   width: 2980,
   widthWithGitHub: 4300,
+  /** Where the mascot's feet stand. */
+  ground: 590,
+  /** The camera keeps the mascot this far from the left edge, and closer to it at the GitHub stop to show the board. */
+  cameraLead: 820,
+  cameraLeadAtGitHub: 420,
 } as const;
 
 /** Time on the moor when the last station is done (walk in, six stops and five walks between). */

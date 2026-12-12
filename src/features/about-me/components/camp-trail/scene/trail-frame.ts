@@ -71,16 +71,23 @@ const panelBindings = (panel: Panel, scene: ReturnType<typeof sceneAt>): Binding
   };
 };
 
+/** The map at the top: a line as long as `width` (CampStage.astro), with a stop every `step` from `first`. */
+const MAP = { width: 600, first: 20, step: 140 } as const;
+
 const mapBindings = (T: number, stages: readonly string[], length: number): Bindings => {
   const reached = mapStage(T);
   return {
     mapS: `opacity:${reached < 0 ? 0 : 1}`,
-    mapFill: `width:${px(600 * clamp01(T / length))}`,
-    stages: stages.map((name, index) => ({
-      name,
-      dot: `left:${index * 140 + 20}px;background:${index <= reached ? PALETTE.accent : PALETTE.paper}`,
-      label: `left:${index * 140 + 26}px;color:${index === reached ? PALETTE.ink : PALETTE.muted}`,
-    })),
+    mapFill: `width:${px(MAP.width * clamp01(T / length))}`,
+    stages: stages.map((name, index) => {
+      const left = MAP.first + index * MAP.step;
+      return {
+        name,
+        dot: `left:${left}px;background:${index <= reached ? PALETTE.accent : PALETTE.paper}`,
+        // Centred under its 12 px dot.
+        label: `left:${left + 6}px;color:${index === reached ? PALETTE.ink : PALETTE.muted}`,
+      };
+    }),
   };
 };
 

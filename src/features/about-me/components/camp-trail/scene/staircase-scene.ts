@@ -13,7 +13,17 @@ import {
   window01,
 } from './motion';
 import type { Point } from './motion';
-import { EMPTY_PANEL, PALETTE, STANDING, counter, mascotPose, yearCostume, type ScenePaint } from './scene-parts';
+import {
+  EMPTY_PANEL,
+  FEET,
+  PALETTE,
+  STAGE,
+  STANDING,
+  counter,
+  mascotPose,
+  yearCostume,
+  type ScenePaint,
+} from './scene-parts';
 import { TRAIL } from './trail-timeline';
 
 /** The staircase: switchbacks up the mountain, one signpost for each year of my journey. */
@@ -31,6 +41,22 @@ const PATH: readonly Point[] = [
   [960, 340],
 ];
 const LINE = polyline(PATH);
+
+/** The mountain's layout: its drawing is as tall as `height` (scenery/StaircaseLandscape.astro). */
+const STAIRCASE = {
+  height: 1500,
+  /** The camera follows the mascot, keeping it this far from the top of the screen. */
+  mascotOnScreen: 430,
+  /** On the path the feet sit a little lower in the cell than on flat ground (FEET.y). */
+  feetY: 116,
+  /** A signpost stands on the outside of its bend: right of this x, it goes to the right. */
+  rightSide: 1000,
+  /** From the bend to the left of the signpost's box, on each side, and up to the top of the box. */
+  toTheRight: 34,
+  toTheLeft: 114,
+  postTop: 92,
+} as const;
+
 /** The path points where the signposts stand, in order. */
 const SIGNPOSTS = [2, 4, 6, 8];
 const SPEED = 520;
@@ -177,15 +203,15 @@ const coins = (climb: Climb, camera: number): readonly string[] => {
 export const staircaseScene = (T: number, milestones: readonly Milestone[], title: string): ScenePaint => {
   const time = Math.max(0, T - TRAIL.staircaseStart);
   const climb = climbAt(time);
-  const camera = Math.max(0, Math.min(780, climb.y - 430));
+  const camera = Math.max(0, Math.min(STAIRCASE.height - STAGE.height, climb.y - STAIRCASE.mascotOnScreen));
   const reached = milestones[climb.reached];
   const stopped = milestones[climb.stop];
   const atSummit = time > SUMMIT;
 
   return {
     mascot: mascotPose({
-      x: climb.x - 64,
-      y: climb.y - camera - 116,
+      x: climb.x - FEET.x,
+      y: climb.y - camera - STAIRCASE.feetY,
       face: climb.walking ? climb.face : 1,
       ...(reached === undefined ? {} : { sheet: yearCostume(reached.year) }),
       cell: climb.walking ? walkCell(T / 0.13) : spriteCell(STANDING),
@@ -223,7 +249,7 @@ export const staircaseScene = (T: number, milestones: readonly Milestone[], titl
         return {
           y: milestone.year,
           logo: milestone.organization?.logo ?? '',
-          box: `left:${x > 1000 ? x + 34 : x - 114}px;top:${y - 92}px`,
+          box: `left:${x > STAIRCASE.rightSide ? x + STAIRCASE.toTheRight : x - STAIRCASE.toTheLeft}px;top:${y - STAIRCASE.postTop}px`,
           glow: `opacity:${lit ? 1 : 0}`,
           sign: `color:${lit ? PALETTE.onAccent : PALETTE.ink};background:${lit ? PALETTE.accent : 'var(--camp-sign)'}`,
         };

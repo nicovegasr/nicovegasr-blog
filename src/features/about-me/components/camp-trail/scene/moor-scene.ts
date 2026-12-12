@@ -5,9 +5,11 @@ import { NO_DESK, deskBindings, deskPose } from './desk';
 import { explainerFor } from './explainers';
 import {
   EMPTY_PANEL,
+  FEET,
   REACTION,
   PALETTE,
   SPRITES,
+  STAGE,
   STANDING,
   counter,
   mascotPose,
@@ -35,7 +37,7 @@ const strollAt = (time: number, hasGitHub: boolean): Stroll & { towardsGitHub: n
   const end = moorStationsEnd();
   let stroll: Stroll;
   if (time < MOOR.walk) {
-    stroll = { x: lerp(-60, at(0), time / MOOR.walk), walking: true, station: -1, stop: -1, stopTime: 0 };
+    stroll = { x: lerp(MOOR.enterFrom, at(0), time / MOOR.walk), walking: true, station: -1, stop: -1, stopTime: 0 };
   } else {
     const since = time - MOOR.walk;
     const station = Math.min(last, Math.floor(since / (MOOR.dwell + MOOR.walk)));
@@ -129,7 +131,8 @@ export const moorScene = (
   const time = Math.max(0, T - TRAIL.moorWalkStart);
   const stroll = strollAt(time, hasGitHub);
   const worldWidth = hasGitHub ? MOOR.widthWithGitHub : MOOR.width;
-  const camera = Math.max(0, Math.min(worldWidth - 1280, stroll.x - lerp(820, 420, stroll.towardsGitHub)));
+  const lead = lerp(MOOR.cameraLead, MOOR.cameraLeadAtGitHub, stroll.towardsGitHub);
+  const camera = Math.max(0, Math.min(worldWidth - STAGE.width, stroll.x - lead));
   const area = skills[stroll.station];
   const stop = skills[stroll.stop];
   const arrived = time > moorStationsEnd() + MOOR.contactWalk && !stroll.walking;
@@ -142,8 +145,8 @@ export const moorScene = (
 
   return {
     mascot: mascotPose({
-      x: stroll.x - camera - 64,
-      y: 590 - 113,
+      x: stroll.x - camera - FEET.x,
+      y: MOOR.ground - FEET.y,
       scale: 1.2,
       face: atDesk?.face ?? 1,
       sheet:
@@ -171,7 +174,7 @@ export const moorScene = (
       worldD: `width:${worldWidth}px;transform:translateX(${px(-camera)})`,
       postsD: skills.map((skill, index) => ({
         n: skill.title,
-        box: `left:${(MOOR.stations[index] ?? 0) + 70}px`,
+        box: `left:${(MOOR.stations[index] ?? 0) + MOOR.signOffset}px`,
         sign: `color:${index === stroll.station ? PALETTE.onAccent : PALETTE.ink};background:${index === stroll.station ? PALETTE.accent : PALETTE.paper}`,
       })),
       explOn: explainer !== undefined,
