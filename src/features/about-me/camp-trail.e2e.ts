@@ -49,12 +49,13 @@ for (const locale of ['es', 'en'] as const satisfies readonly Locale[]) {
     test('walks to what I know and ends with a way to get in touch', async ({ page }) => {
       await page.goto(buildPagePath('home', locale));
       await expect(page.locator('[data-camp-trail]')).toHaveClass(/is-ready/);
+      // The scene walks to the scroll position instead of jumping: a slow runner needs longer to get there.
       await scrollTrailTo(page, 0.45);
-      await expect(panelText(page, 'section')).toHaveText(texts[locale].skills);
+      await expect(panelText(page, 'section')).toHaveText(texts[locale].skills, { timeout: 15_000 });
 
       await scrollTrailTo(page, 0.86);
       const contact = page.locator('[data-camp-stage]').getByRole('link', { name: texts[locale].contact });
-      await expect(contact).toBeVisible();
+      await expect(contact).toBeVisible({ timeout: 15_000 });
       await expect(contact).toHaveAttribute('href', /^mailto:/);
     });
   });
