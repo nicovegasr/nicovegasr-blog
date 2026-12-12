@@ -3,6 +3,8 @@ import { aboutMeCopy } from './copy';
 import type { Locale } from '@/i18n/locale';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import CampTrail from '@/features/about-me/components/camp-trail/CampTrail.astro';
+import { ROOMY_MEDIA } from '@/features/about-me/components/camp-trail/roomy';
+import { SPRITES } from '@/features/about-me/components/camp-trail/scene/scene-parts';
 import { buildTrailContent } from '@/features/about-me/components/camp-trail/trail-content';
 import { findContributions } from '@/features/about-me/contributions';
 import { findGitHubActivity } from '@/features/about-me/github-activity/github-activity-repository';
@@ -28,5 +30,12 @@ const content = buildTrailContent({
 ---
 
 <BaseLayout locale={locale} title={translate('site.title')} description={copy.metaDescription}>
+  {
+    /* The mascot's sheets are CSS backgrounds set by the script, so the browser would only ask for them
+       once it runs: on a first visit the camp showed without the mascot. Ask for them with the page. */
+    [SPRITES.reactions, SPRITES.fire, SPRITES.walk].map((href) => (
+      <link slot="head" rel="preload" as="image" href={href} type="image/webp" media={ROOMY_MEDIA} />
+    ))
+  }
   <CampTrail locale={locale} copy={copy} content={content} github={github} />
 </BaseLayout>

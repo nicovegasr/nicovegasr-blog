@@ -15,6 +15,7 @@ import {
 import { trailLength } from './scene/trail-timeline';
 import type { TrailContent } from './trail-content';
 import { followScroll } from './trail-scroll';
+import { ROOMY_MEDIA } from './roomy';
 
 /**
  * Runs the trail: the scroll moves a 1280 × 720 scene scaled to fit under the header.
@@ -23,8 +24,6 @@ import { followScroll } from './trail-scroll';
  */
 
 /** Keep in sync with the media query in CampTrail.astro. */
-const ROOMY =
-  '(min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (prefers-reduced-motion: no-preference)';
 
 const savedAchievements = (): AchievementId[] =>
   unlockedAchievements().flatMap((id) => {
@@ -33,7 +32,7 @@ const savedAchievements = (): AchievementId[] =>
   });
 
 const start = (root: HTMLElement, stage: HTMLElement, content: TrailContent) => {
-  const roomy = window.matchMedia(ROOMY);
+  const roomy = window.matchMedia(ROOMY_MEDIA);
   let state = initialTrailState(savedAchievements());
   const act = (change: (current: TrailState) => TrailState) => {
     const before = state.achievements.unlocked;
@@ -83,7 +82,7 @@ const stage = root?.querySelector<HTMLElement>('[data-camp-stage]');
 const data = root?.querySelector('script[data-trail-content]')?.textContent;
 if (root && stage && data) {
   const content = JSON.parse(data) as TrailContent;
-  const roomy = window.matchMedia(ROOMY);
+  const roomy = window.matchMedia(ROOMY_MEDIA);
   // A phone that turns sideways, or a window made larger, gets the trail when it fits.
   if (roomy.matches) start(root, stage, content);
   else roomy.addEventListener('change', () => start(root, stage, content), { once: true });
