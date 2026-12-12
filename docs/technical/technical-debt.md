@@ -53,4 +53,5 @@ Known issues and what has already been resolved. Fix an item when its area is ne
 | ✅  | The labs catalogue is its own `labs` feature; each lab supplies its entry and preview                                                                                              |
 | ✅  | The only interactive Markdown demo became an animated WebP (ES/EN, with a still for reduced motion), so the shell no longer loads a demo mechanism                                 |
 | ✅  | No file exceeds 500 lines: lab controllers delegate markup and painting, `PillReaderIndex.astro` owns the index, and both large stylesheets are split in cascade order             |
+| ✅  | `npm run lint` holds CSS and Astro components to the same 500-line limit as TypeScript (`scripts/check-file-length.mjs`); the camp trail's scenery is one component per landscape  |
 | ✅  | Prettier formats the repository and `npm run lint` checks it                                                                                                                       |
