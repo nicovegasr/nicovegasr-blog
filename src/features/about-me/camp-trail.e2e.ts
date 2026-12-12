@@ -83,7 +83,10 @@ test('waking the wolf unlocks an achievement that stays for the next visit', asy
   await expect(tab).toHaveAttribute('aria-expanded', 'true');
   const card = page.getByRole('region', { name: 'Logros' });
   await expect(card).toContainText('Viste los ojos del arbusto');
-  await expect(card).toContainText('Ese fuego da para más.');
+  // A locked one shows its name only: nothing that gives away how to get it.
+  await expect(card).toContainText('Qué calor');
+  await expect(card).toContainText('Sin desbloquear');
+  await expect(card).not.toContainText('fuego', { useInnerText: true });
 });
 
 test.describe('with reduced motion', () => {

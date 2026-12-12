@@ -42,10 +42,8 @@ const { copy } = Astro.props;
                 🔒
               </span>
               <span class="text is-locked">
-                <strong>
-                  {copy.items[id].name} <span class="visually-hidden">· {copy.locked}</span>
-                </strong>
-                <span>{copy.items[id].hint}</span>
+                <strong>{copy.items[id].name}</strong>
+                <span>{copy.locked}</span>
               </span>
             </div>
           </li>
@@ -204,15 +202,6 @@ const { copy } = Astro.props;
 
   .toast-text strong {
     font: 700 18px var(--font-family-display);
-  }
-
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   .tab:focus-visible {
