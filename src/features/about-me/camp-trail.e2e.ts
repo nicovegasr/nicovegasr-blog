@@ -68,26 +68,32 @@ test('the stone thrown at a bush wakes the wolf', async ({ page }) => {
   await expect(page.locator('[data-s="wolfSprite"]')).toHaveAttribute('style', /lobo\.webp/, { timeout: 3_000 });
 });
 
-test('waking the wolf unlocks an achievement that stays for the next visit', async ({ page }) => {
+test('waking the wolf unlocks an achievement that the header keeps for the next visit', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('[data-camp-trail]')).toHaveClass(/is-ready/);
-  const tab = page.getByRole('button', { name: /Logros/ });
-  await expect(tab).toContainText('0/2');
+  const badge = page.getByRole('banner').getByRole('button', { name: /Logros/ });
+  await expect(badge).toContainText('0/10');
 
   await page.locator('[data-on="click:hit0"]').click({ force: true });
   await expect(page.getByRole('status')).toContainText('Observador');
-  await expect(tab).toContainText('1/2');
+  await expect(badge).toContainText('1/10');
 
   await page.reload();
-  await expect(page.locator('[data-camp-trail]')).toHaveClass(/is-ready/);
-  await tab.click();
-  await expect(tab).toHaveAttribute('aria-expanded', 'true');
-  const card = page.getByRole('region', { name: 'Logros' });
-  await expect(card).toContainText('Viste los ojos del arbusto');
+  await expect(badge).toContainText('1/10');
+  await badge.click();
+  const panel = page.getByRole('region', { name: 'Logros' });
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('[data-achievement="home/watcher"]')).toHaveAttribute('data-unlocked', '');
   // A locked one shows its name only: nothing that gives away how to get it.
-  await expect(card).toContainText('Qué calor');
-  await expect(card).toContainText('Sin desbloquear');
-  await expect(card).not.toContainText('fuego', { useInnerText: true });
+  const heat = panel.locator('[data-achievement="home/heat"]');
+  await expect(heat).toContainText('Qué calor');
+  await expect(heat).toContainText('Sin desbloquear', { useInnerText: true });
+  await expect(panel).not.toContainText('fuego', { useInnerText: true });
+  // Each one takes you where it is won.
+  await expect(panel.locator('[data-achievement="async-chaos/on-time"]')).toHaveAttribute(
+    'href',
+    '/laboratorios/scaling/',
+  );
 });
 
 test.describe('with reduced motion', () => {

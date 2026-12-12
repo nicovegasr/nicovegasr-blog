@@ -20,5 +20,5 @@ The home page: a scroll-driven walk from the camp down to the moor that tells wh
 - The collection is still named `timeline`: content storage and feature ownership need not share a name.
 - The GitHub token is only read at build time (`GITHUB_TOKEN`). Without it the board and its stop are left out. Private repositories only add to the totals; their names never reach the page.
 - The dark theme turns the scene into night: CSS variables in `CampTrail.astro` and two colour filters in `CampStage.astro` (moonlight for the landscape, the trail keeps its lime). Fire, eyes, signs and text keep their own light.
-- The camp's easter eggs are achievements (`scene/achievements.ts`, `CampAchievements.astro`), kept in `localStorage`.
+- The camp's easter eggs are achievements (`scene/achievements.ts`); `CampAchievements.astro` is their in-scene notice. The header counts and lists them with the rest of the site's (`shared/achievements/`).
 - The bindings replace inline styles whole, so static styles live in the scoped CSS and the bindings carry only what moves.

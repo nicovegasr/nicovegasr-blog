@@ -35,7 +35,7 @@ const contentFor = (locale: Locale, hasGitHub = true) =>
     hasGitHub,
   });
 
-const noActions = { stokeFire: () => undefined, throwStoneAt: () => undefined, toggleAchievements: () => undefined };
+const noActions = { stokeFire: () => undefined, throwStoneAt: () => undefined };
 const frameAt = (T: number, locale: Locale = 'es', hasGitHub = true) =>
   trailFrame({ ...initialTrailState(), T, clock: 2 }, contentFor(locale, hasGitHub), 'hola', noActions);
 

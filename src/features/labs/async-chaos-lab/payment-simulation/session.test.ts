@@ -5,10 +5,12 @@ import { restoreAchievements, restoreLabels, saveAchievements, saveLabel } from 
 
 const useStorage = () => {
   const entries = new Map<string, string>();
-  vi.stubGlobal('sessionStorage', {
+  const storage = {
     getItem: (key: string) => entries.get(key) ?? null,
     setItem: (key: string, value: string) => entries.set(key, value),
-  });
+  };
+  vi.stubGlobal('sessionStorage', storage);
+  vi.stubGlobal('localStorage', storage);
 };
 
 describe('lab session', () => {
@@ -46,7 +48,7 @@ describe('lab session', () => {
   });
 
   it('restores only achievements that still exist', () => {
-    sessionStorage.setItem('queue-story-achievements', JSON.stringify(['brave', 'removed']));
+    localStorage.setItem('nicovegasr:achievements', JSON.stringify(['async-chaos/brave', 'removed', 'home/heat']));
 
     expect([...restoreAchievements()]).toEqual(['brave']);
   });
@@ -59,7 +61,7 @@ describe('lab session', () => {
 
   it('uses the defaults with corrupt data', () => {
     sessionStorage.setItem('queue-story-names-es', '{broken');
-    sessionStorage.setItem('queue-story-achievements', '{broken');
+    localStorage.setItem('nicovegasr:achievements', '{broken');
     const defaults = structuredClone(queueLabels('es'));
 
     expect(restoreLabels(defaults, 'steps1', 'es')).toEqual(defaults);
@@ -67,19 +69,22 @@ describe('lab session', () => {
   });
 
   it('keeps working with the storage blocked', () => {
-    vi.stubGlobal('sessionStorage', {
+    const blocked = {
       getItem: () => {
         throw new Error('blocked');
       },
       setItem: () => {
         throw new Error('blocked');
       },
-    });
+    };
+    vi.stubGlobal('sessionStorage', blocked);
+    vi.stubGlobal('localStorage', blocked);
     const defaults = structuredClone(queueLabels('es'));
 
     expect(restoreLabels(defaults, 'steps1', 'es')).toEqual(defaults);
     expect(() => saveLabel('api', defaults, 'steps1', 'es')).not.toThrow();
     expect(() => saveAchievements(new Set(['brave']))).not.toThrow();
-    expect(restoreAchievements().size).toBe(0);
+    // They still count for the visit.
+    expect([...restoreAchievements()]).toEqual(['brave']);
   });
 });

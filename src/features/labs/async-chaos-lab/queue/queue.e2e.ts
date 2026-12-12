@@ -105,8 +105,9 @@ test.describe('Level 1 · the queue', () => {
     const lab = new StoriesLab(page);
     await lab.open('es', 1);
     expect(await lab.runToStop()).toBe('lost');
-    await expect(lab.dialog).toContainText('Quien tiene miedo');
-    expect(await page.evaluate(() => sessionStorage.getItem('queue-story-achievements'))).toContain('brave');
+    await expect(lab.dialog).toContainText('De perdidos al río');
+    expect(await page.evaluate(() => localStorage.getItem('nicovegasr:achievements'))).toContain('async-chaos/brave');
+    await expect(page.getByRole('banner').getByRole('button', { name: /Logros/ })).toContainText('1/10');
   });
 
   test('the walkthrough goes from RAM loss to a protected database and keeps the result', async ({ page }) => {

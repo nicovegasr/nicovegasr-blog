@@ -1,0 +1,274 @@
+---
+// The trophy in the header: how many achievements this browser holds and, on click, a panel grouped by
+// section where each achievement links to the place that awards it. The page is static, so the panel
+// is rendered with everything locked and the script below marks what this browser has unlocked.
+import type { Locale } from '@/i18n/locale';
+import { ACHIEVEMENTS, SECTIONS, achievementCopy, achievementPath, achievementPlace, sectionOf } from './catalogue';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = achievementCopy(locale);
+const sections = SECTIONS.map((section) => ({
+  section,
+  title: copy.sections[section],
+  items: ACHIEVEMENTS.filter((id) => sectionOf(id) === section),
+}));
+---
+
+<div class="achievements" data-site-achievements data-locale={locale}>
+  <button
+    type="button"
+    class="badge"
+    popovertarget="site-achievements"
+    data-label={copy.title}
+    aria-label={`${copy.title}: ${copy.count(0, ACHIEVEMENTS.length)}`}
+  >
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path
+        d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      ></path>
+    </svg>
+    <span class="count" data-count>
+      0/{ACHIEVEMENTS.length}
+    </span>
+  </button>
+
+  <section id="site-achievements" class="panel" popover aria-label={copy.title}>
+    <header class="head">
+      <strong>{copy.title}</strong>
+      <span data-total>{copy.count(0, ACHIEVEMENTS.length)}</span>
+    </header>
+    {sections.map(({ section, title, items }) => (
+      <div class="section">
+        <p class="divider">
+          <span>{title}</span>
+          <span class="rule" />
+          <span data-section-count={section}>0/{items.length}</span>
+        </p>
+        <ul>
+          {items.map((id) => (
+            <li>
+              <a href={achievementPath(id, locale)} class="item" data-achievement={id}>
+                <span class="mark" aria-hidden="true">
+                  <span class="if-done">✓</span>
+                  <span class="if-locked">?</span>
+                </span>
+                <span class="text">
+                  <strong>{copy.names[id]}</strong>
+                  <span class="if-done">{copy.done}</span>
+                  <span class="if-locked">{copy.locked}</span>
+                </span>
+                <span class="place">{achievementPlace(id, locale)} →</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+</div>
+
+<script>
+  import { ACHIEVEMENTS, achievementCopy, sectionOf } from './catalogue';
+  import { ACHIEVEMENTS_CHANGED, unlockedAchievements } from './store';
+  import type { Locale } from '@/i18n/locale';
+
+  const paint = () => {
+    const unlocked = unlockedAchievements();
+    for (const root of document.querySelectorAll<HTMLElement>('[data-site-achievements]')) {
+      const copy = achievementCopy(root.dataset.locale === 'en' ? 'en' : ('es' satisfies Locale));
+      const total = `${unlocked.length}/${ACHIEVEMENTS.length}`;
+      root.querySelector('[data-count]')!.textContent = total;
+      root.querySelector('[data-total]')!.textContent = copy.count(unlocked.length, ACHIEVEMENTS.length);
+      root
+        .querySelector('.badge')!
+        .setAttribute('aria-label', `${copy.title}: ${copy.count(unlocked.length, ACHIEVEMENTS.length)}`);
+      for (const counter of root.querySelectorAll<HTMLElement>('[data-section-count]')) {
+        const ids = ACHIEVEMENTS.filter((id) => sectionOf(id) === counter.dataset.sectionCount);
+        counter.textContent = `${ids.filter((id) => unlocked.some((done) => done === id)).length}/${ids.length}`;
+      }
+      for (const item of root.querySelectorAll<HTMLElement>('[data-achievement]'))
+        item.toggleAttribute(
+          'data-unlocked',
+          unlocked.some((id) => id === item.dataset.achievement),
+        );
+    }
+  };
+
+  const bump = () => {
+    paint();
+    for (const badge of document.querySelectorAll('[data-site-achievements] .badge')) {
+      badge.classList.remove('is-new');
+      void (badge as HTMLElement).offsetWidth;
+      badge.classList.add('is-new');
+    }
+  };
+
+  paint();
+  document.addEventListener('astro:page-load', paint);
+  window.addEventListener(ACHIEVEMENTS_CHANGED, bump);
+  window.addEventListener('storage', paint);
+</script>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 2.25rem;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-medium);
+    background: transparent;
+    color: var(--color-ink);
+    font: 700 0.75rem var(--font-family-mono);
+    cursor: pointer;
+  }
+
+  .count {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  @media (hover: hover) {
+    .badge:hover {
+      border-color: var(--color-ink);
+    }
+  }
+
+  .badge.is-new {
+    animation: badge-pop 0.6s ease-out;
+  }
+
+  @keyframes badge-pop {
+    40% {
+      transform: scale(1.18);
+    }
+  }
+
+  .panel {
+    position: fixed;
+    inset: 4.75rem max(1rem, calc((100vw - var(--content-width-wide)) / 2 + var(--space-6))) auto auto;
+    width: min(22.5rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 6rem);
+    margin: 0;
+    padding: var(--space-3) var(--space-2) var(--space-2);
+    overflow-y: auto;
+    border: 2px solid var(--color-raised-edge);
+    border-radius: var(--radius-large);
+    background: var(--color-raised-surface);
+    box-shadow: 6px 6px 0 var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 var(--space-2) var(--space-2);
+    color: var(--color-text-soft);
+    font: 500 0.75rem var(--font-family-mono);
+  }
+
+  .head strong {
+    color: var(--color-ink);
+    font: 700 1.125rem var(--font-family-display);
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-3) var(--space-2) var(--space-1);
+    color: var(--color-text-soft);
+    font: 700 0.6875rem var(--font-family-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .rule {
+    flex: 1;
+    height: 1px;
+    background: var(--color-rule);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 2.75rem;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-medium);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .item:hover,
+  .item:focus-visible {
+    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  }
+
+  .mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border: 2px solid var(--color-raised-edge);
+    border-radius: 8px;
+    background: var(--color-rule);
+    font: 700 0.75rem var(--font-family-mono);
+  }
+
+  .item[data-unlocked] .mark {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  .text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    color: var(--color-text-soft);
+    font-size: 0.75rem;
+  }
+
+  .text strong {
+    color: var(--color-ink);
+    font: 700 0.9375rem/1.2 var(--font-family-display);
+  }
+
+  .place {
+    flex: none;
+    color: var(--color-text-soft);
+    font: 500 0.6875rem var(--font-family-mono);
+  }
+
+  .item:not([data-unlocked]) .if-done,
+  .item[data-unlocked] .if-locked {
+    display: none;
+  }
+
+  .badge:focus-visible,
+  .item:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+</style>

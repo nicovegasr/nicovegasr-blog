@@ -3,6 +3,7 @@
 // Where there is room and motion is welcome, the scroll walks a 1280 × 720 scene (CampStage);
 // elsewhere, and without JavaScript, the same content reads as a plain page (CampSummary).
 import type { AboutMeCopy } from '@/features/about-me/copy';
+import type { Locale } from '@/i18n/locale';
 import GitHubBoard from '@/features/about-me/github-activity/GitHubBoard.astro';
 import type { GitHubActivity } from '@/features/about-me/github-activity/github-activity';
 import CampStage from './CampStage.astro';
@@ -11,12 +12,13 @@ import type { TrailContent } from './trail-content';
 import './camp-trail-keyframes.css';
 
 interface Props {
+  locale: Locale;
   copy: AboutMeCopy;
   content: TrailContent;
   github: GitHubActivity | undefined;
 }
 
-const { copy, content, github } = Astro.props;
+const { locale, copy, content, github } = Astro.props;
 ---
 
 <section
@@ -27,7 +29,7 @@ const { copy, content, github } = Astro.props;
 >
   <div class="camp-sticky">
     <div class="camp-stage" data-camp-stage>
-      <CampStage copy={copy} />
+      <CampStage locale={locale} copy={copy} />
       {github !== undefined && <GitHubBoard activity={github} copy={copy.github} variant="stage" />}
     </div>
   </div>

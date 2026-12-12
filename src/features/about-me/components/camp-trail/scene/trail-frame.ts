@@ -16,7 +16,6 @@ import { weather } from './weather';
 export type TrailActions = {
   readonly stokeFire: () => void;
   readonly throwStoneAt: (bush: number) => void;
-  readonly toggleAchievements: () => void;
 };
 
 const sprite = (sheet: string, cell: string, face: number, opacity: number) =>
@@ -110,10 +109,9 @@ export const trailFrame = (
     ...mascotBindings(current.mascot),
     ...panelBindings(current.panel, scene),
     ...mapBindings(T, content.stages, trailLength(content.hasGitHub)),
-    ...achievementBindings(state.achievements, T),
+    ...achievementBindings(state.achievements),
     poke: () => actions.stokeFire(),
     hit0: () => actions.throwStoneAt(0),
     hit1: () => actions.throwStoneAt(1),
-    trophies: () => actions.toggleAchievements(),
   };
 };

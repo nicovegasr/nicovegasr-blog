@@ -25,6 +25,7 @@ src/
 │   ├── pills/              # Series, individual pills, and the notebook reader
 │   └── posts/              # Articles, listings, search, pagination, related posts, and feeds
 ├── shared/
+│   ├── achievements/       # Site-wide achievements: catalogue, browser store and the header trophy
 │   ├── discovery/          # Author identity, schema.org JSON-LD and the llms.txt renderer
 │   ├── friend-blogs/       # Self-contained friends' blogs block: data, repository and its coverflow/ gallery
 │   ├── mascot/             # Sprite atlases shared by the labs and the pills

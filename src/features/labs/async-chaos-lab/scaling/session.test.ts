@@ -17,10 +17,12 @@ const trial = (overrides: Partial<Trial> = {}): Trial => ({
 
 const useStorage = () => {
   const entries = new Map<string, string>();
-  vi.stubGlobal('sessionStorage', {
+  const storage = {
     getItem: (key: string) => entries.get(key) ?? null,
     setItem: (key: string, value: string) => entries.set(key, value),
-  });
+  };
+  vi.stubGlobal('sessionStorage', storage);
+  vi.stubGlobal('localStorage', storage);
 };
 
 describe('scaling session', () => {
@@ -79,22 +81,24 @@ describe('scaling session', () => {
   });
 
   it('round-trips only existing achievements', () => {
-    sessionStorage.setItem('async-scaling-achievements-v1', JSON.stringify({ ids: ['removed'] }));
+    localStorage.setItem('nicovegasr:achievements', JSON.stringify(['removed', 'async-chaos/brave']));
     expect(restoreAchievements().size).toBe(0);
 
-    saveAchievements(new Set());
-    expect(restoreAchievements().size).toBe(0);
+    saveAchievements(new Set(['on-time']));
+    expect([...restoreAchievements()]).toEqual(['on-time']);
   });
 
   it('keeps working with the storage blocked', () => {
-    vi.stubGlobal('sessionStorage', {
+    const blocked = {
       getItem: () => {
         throw new Error('blocked');
       },
       setItem: () => {
         throw new Error('blocked');
       },
-    });
+    };
+    vi.stubGlobal('sessionStorage', blocked);
+    vi.stubGlobal('localStorage', blocked);
     const defaults = scalingNames('es');
 
     expect(restoreSession(defaults, 'es')).toEqual({ names: defaults, history: [] });

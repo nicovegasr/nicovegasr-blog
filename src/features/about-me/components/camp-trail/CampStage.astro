@@ -2,16 +2,18 @@
 // The 1280 × 720 scene. Every data-* attribute is painted on each frame by camp-trail.ts (see binder.ts);
 // what never changes lives here, as markup and classes.
 import type { AboutMeCopy } from '@/features/about-me/copy';
+import type { Locale } from '@/i18n/locale';
 import SocialLinks from '@/layouts/SocialLinks.astro';
 import CampAchievements from './CampAchievements.astro';
 import CampScenery from './CampScenery.astro';
 import TrailPanel from './TrailPanel.astro';
 
 interface Props {
+  locale: Locale;
   copy: AboutMeCopy;
 }
 
-const { copy } = Astro.props;
+const { locale, copy } = Astro.props;
 ---
 
 <div class="frame">
@@ -129,7 +131,7 @@ const { copy } = Astro.props;
       <path d="M12 4v15M6 13l6 6 6-6"></path>
     </svg>
   </div>
-  <CampAchievements copy={copy.achievements} />
+  <CampAchievements locale={locale} copy={copy.achievements} />
   <div data-if="cloudOn" class="contents">
     <div class="clouds" aria-hidden="true">
       <div data-s="cloudBg"></div>

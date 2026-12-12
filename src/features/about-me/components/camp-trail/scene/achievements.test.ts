@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { achievementBindings, initialAchievements, isAchievement, tick, toggle, unlock } from './achievements';
+import { achievementBindings, initialAchievements, isAchievement, tick, unlock } from './achievements';
 import { FIRE_UNTIL_RAIN, initialTrailState, stokeFire, throwStoneAt } from './trail-state';
 
 describe('the camp achievements', () => {
@@ -32,14 +32,10 @@ describe('the camp achievements', () => {
     expect(tick({ ...announced, toastTime: 4 }, 0.1).toast).toBe('');
   });
 
-  it('opens the card from the tab, only while the camp is in view', () => {
-    const open = toggle(initialAchievements(['heat']));
-    expect(achievementBindings(open, 0)).toMatchObject({
-      trophyCount: '1/2',
-      trophyExpanded: 'true',
-      trophiesOpen: true,
-      trophy: { heat: { done: true, locked: false }, watcher: { done: false, locked: true } },
-    });
-    expect(achievementBindings(open, 6).trophiesOpen).toBe(false);
+  it('slides the notice in only while there is one to announce', () => {
+    expect(achievementBindings(initialAchievements()).toast).toEqual({ heat: false, watcher: false });
+    const shown = achievementBindings({ ...unlock(initialAchievements(), 'watcher'), toastTime: 1 });
+    expect(shown.toast).toEqual({ heat: false, watcher: true });
+    expect(shown.toastS).toContain('opacity:1');
   });
 });

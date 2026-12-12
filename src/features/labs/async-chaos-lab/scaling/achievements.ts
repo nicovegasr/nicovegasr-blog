@@ -1,4 +1,5 @@
 import { defineCopy } from '@/i18n/copy';
+import { achievementCopy as siteAchievements } from '@/shared/achievements/catalogue';
 import {
   BASE_CAPACITIES,
   BASE_RATE_LIMITS,
@@ -21,24 +22,26 @@ export function minimumWorkers(config: Pick<ScalingConfig, 'durations'>): number
 export type ScalingAchievementId = 'pods-only' | 'on-time' | 'minimum-team';
 export const scalingAchievementIds: readonly ScalingAchievementId[] = ['pods-only', 'on-time', 'minimum-team'];
 
+const names = { es: siteAchievements('es').names, en: siteAchievements('en').names };
+
 type ScalingAchievementText = Record<ScalingAchievementId, [title: string, description: string]>;
 
 const es: ScalingAchievementText = {
-  'pods-only': ['Échale más pods', 'Prueba a escalar añadiendo solo workers.'],
+  'pods-only': [names.es['async-chaos/pods-only'], 'Prueba a escalar añadiendo solo workers.'],
   'on-time': [
-    'Justo a tiempo',
+    names.es['async-chaos/on-time'],
     `Completaste los 24 pagos en ${TARGET_SECONDS} segundos o menos, sin duplicar sus efectos.`,
   ],
-  'minimum-team': ['Con lo justo', 'Completa el nivel con el mínimo de workers.'],
+  'minimum-team': [names.es['async-chaos/minimum-team'], 'Completa el nivel con el mínimo de workers.'],
 };
 
 const en: ScalingAchievementText = {
-  'pods-only': ['Just add more pods', 'Try scaling by adding only workers.'],
+  'pods-only': [names.en['async-chaos/pods-only'], 'Try scaling by adding only workers.'],
   'on-time': [
-    'Right on time',
+    names.en['async-chaos/on-time'],
     `You completed all 24 payments in at most ${TARGET_SECONDS} seconds without duplicate effects.`,
   ],
-  'minimum-team': ['Just enough', 'Complete the level with the minimum number of workers.'],
+  'minimum-team': [names.en['async-chaos/minimum-team'], 'Complete the level with the minimum number of workers.'],
 };
 
 export const scalingAchievementCopy = defineCopy({ es, en });

@@ -71,8 +71,8 @@ test.describe('Level 3 · scaling', () => {
     await lab.expectPhase('ready');
 
     await page.locator('.lab-achievements summary').click();
-    await expect(page.locator('[data-achievement]')).toHaveCount(3);
-    await expect(page.locator('[data-achievement].is-unlocked')).toHaveCount(0);
+    await expect(page.locator('.lab-achievements [data-achievement]')).toHaveCount(3);
+    await expect(page.locator('.lab-achievements [data-achievement].is-unlocked')).toHaveCount(0);
     await page.locator('.lab-achievements summary').click();
     await expect(
       page.locator('[data-limit], [data-admission], [data-protect], [data-inspector], [data-action^=crash]'),

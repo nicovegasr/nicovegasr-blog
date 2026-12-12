@@ -1,6 +1,7 @@
 import type { Locale } from '@/i18n/locale';
 import { scalingAchievementIds } from './achievements';
 import type { ScalingAchievementId } from './achievements';
+import { unlockAchievements, unlockedAchievements } from '@/shared/achievements/store';
 import { cleanLabel } from '../shared/text';
 import type { Names } from './content';
 import { AVAILABLE_WORKERS, createScaling, isHttpStep, PAYMENT_COUNT, TARGET_COST, TARGET_SECONDS } from './engine';
@@ -17,7 +18,6 @@ export type Trial = {
 };
 
 export const MAXIMUM_RESTORED_TRIALS = 8;
-const achievementsKey = 'async-scaling-achievements-v1';
 const sessionKey = (locale: Locale) => `async-scaling-v7-${locale}`;
 const previousSessionKey = (locale: Locale) => `async-scaling-v6-${locale}`;
 
@@ -75,20 +75,12 @@ export function saveSession(names: Names, history: Trial[], locale: Locale) {
   }
 }
 
+/** Achievements belong to the whole site: the header counts them and they stay in this browser. */
 export function restoreAchievements(): Set<ScalingAchievementId> {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(achievementsKey) ?? '{}');
-    if (Array.isArray(saved.ids)) return new Set(scalingAchievementIds.filter((id) => saved.ids.includes(id)));
-  } catch {
-    return new Set();
-  }
-  return new Set();
+  const unlocked = unlockedAchievements();
+  return new Set(scalingAchievementIds.filter((id) => unlocked.includes(`async-chaos/${id}`)));
 }
 
 export function saveAchievements(unlocked: Set<ScalingAchievementId>) {
-  try {
-    sessionStorage.setItem(achievementsKey, JSON.stringify({ ids: [...unlocked] }));
-  } catch {
-    return;
-  }
+  unlockAchievements([...unlocked].map((id) => `async-chaos/${id}` as const));
 }

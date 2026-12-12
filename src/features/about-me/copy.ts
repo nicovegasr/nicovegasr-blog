@@ -14,20 +14,10 @@ const es = {
   throwStone: 'Tirar una piedra al arbusto',
   stokeFire: 'Avivar el fuego',
   achievements: {
-    tab: 'Logros',
     unlocked: '¡Logro desbloqueado!',
-    locked: 'Sin desbloquear',
     items: {
-      heat: {
-        icon: '🔥',
-        name: 'Qué calor',
-        done: 'Avivaste el fuego hasta que se puso a llover.',
-      },
-      watcher: {
-        icon: '👀',
-        name: 'Observador',
-        done: 'Viste los ojos del arbusto y despertaste al lobo.',
-      },
+      heat: { icon: '🔥' },
+      watcher: { icon: '👀' },
     },
   },
   greetings: { morning: '¡buenos días!', afternoon: '¡buenas tardes!', night: '¡buenas noches!' },
@@ -101,20 +91,10 @@ const en: typeof es = {
   throwStone: 'Throw a stone at the bush',
   stokeFire: 'Stoke the fire',
   achievements: {
-    tab: 'Achievements',
     unlocked: 'Achievement unlocked!',
-    locked: 'Locked',
     items: {
-      heat: {
-        icon: '🔥',
-        name: 'So hot',
-        done: 'You stoked the fire until it started to rain.',
-      },
-      watcher: {
-        icon: '👀',
-        name: 'Observant',
-        done: 'You spotted the eyes in the bush and woke the wolf.',
-      },
+      heat: { icon: '🔥' },
+      watcher: { icon: '👀' },
     },
   },
   greetings: { morning: 'good morning!', afternoon: 'good afternoon!', night: 'good evening!' },

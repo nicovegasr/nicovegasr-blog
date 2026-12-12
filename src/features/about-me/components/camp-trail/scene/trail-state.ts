@@ -1,4 +1,4 @@
-import { initialAchievements, tick, toggle, unlock, type AchievementId, type AchievementState } from './achievements';
+import { initialAchievements, tick, unlock, type AchievementId, type AchievementState } from './achievements';
 
 /**
  * The values the page paints, by name: the markup binds to them with data-s (inline style),
@@ -75,8 +75,3 @@ export const stokeFire = (state: TrailState): TrailState => {
 
 export const throwStoneAt = (state: TrailState, bush: number): TrailState =>
   state.wolf < 0 ? { ...state, wolf: bush, wolfTime: 0, achievements: unlock(state.achievements, 'watcher') } : state;
-
-export const toggleAchievements = (state: TrailState): TrailState => ({
-  ...state,
-  achievements: toggle(state.achievements),
-});

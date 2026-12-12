@@ -5,6 +5,7 @@ import { getTranslator } from '@/i18n/translator';
 import LanguageSwitcher from '@/layouts/LanguageSwitcher.astro';
 import ThemeToggle from '@/layouts/ThemeToggle.astro';
 import Logo from '@/layouts/Logo.astro';
+import AchievementsBadge from '@/shared/achievements/AchievementsBadge.astro';
 
 interface Props {
   locale: Locale;
@@ -62,6 +63,7 @@ const navigationItems: { href: string; label: string; isCurrentSection: boolean 
 
     <div class="actions">
       <LanguageSwitcher locale={locale} alternatePaths={alternatePaths} />
+      <AchievementsBadge locale={locale} />
       <ThemeToggle locale={locale} />
       <button
         type="button"
@@ -206,6 +208,13 @@ const navigationItems: { href: string; label: string; isCurrentSection: boolean 
 
   .menu-toggle[aria-expanded='true'] .icon-close {
     display: block;
+  }
+
+  /* On a phone the trophy needs the room: the logo alone names the site (the link has its label). */
+  @media (max-width: 26rem) {
+    .brand-name {
+      display: none;
+    }
   }
 
   /* El nav horizontal deja de caber antes que el viewport móvil: colapsamos

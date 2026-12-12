@@ -1,10 +1,10 @@
 import type { Locale } from '@/i18n/locale';
 import { achievementIds } from './achievements';
 import type { AchievementId } from './achievements';
+import { unlockAchievements, unlockedAchievements } from '@/shared/achievements/store';
 import { cleanLabel } from '../shared/text';
 import type { Labels } from './labels';
 
-const achievementsKey = 'queue-story-achievements';
 const namesKey = (locale: Locale) => `queue-story-names-${locale}`;
 
 // Browser storage is optional: every function works, without persisting, when it is blocked.
@@ -36,21 +36,12 @@ export function saveLabel(key: string, labels: Labels, stepNamesKey: string, loc
   }
 }
 
+/** Achievements belong to the whole site: the header counts them and they stay in this browser. */
 export function restoreAchievements(): Set<AchievementId> {
-  const unlocked = new Set<AchievementId>();
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(achievementsKey) ?? '[]');
-    if (Array.isArray(saved)) for (const id of achievementIds) if (saved.includes(id)) unlocked.add(id);
-  } catch {
-    return unlocked;
-  }
-  return unlocked;
+  const unlocked = unlockedAchievements();
+  return new Set(achievementIds.filter((id) => unlocked.includes(`async-chaos/${id}`)));
 }
 
 export function saveAchievements(unlocked: Set<AchievementId>) {
-  try {
-    sessionStorage.setItem(achievementsKey, JSON.stringify([...unlocked]));
-  } catch {
-    return;
-  }
+  unlockAchievements([...unlocked].map((id) => `async-chaos/${id}` as const));
 }

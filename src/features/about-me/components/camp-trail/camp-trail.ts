@@ -2,12 +2,12 @@ import { applyBindings, bindEvents, collectBindings } from './binder';
 import { greetingFor } from './greeting';
 import { trailFrame, type TrailActions } from './scene/trail-frame';
 import { isAchievement, type AchievementId } from './scene/achievements';
+import { unlockAchievements, unlockedAchievements } from '@/shared/achievements/store';
 import {
   advance,
   initialTrailState,
   stokeFire,
   throwStoneAt,
-  toggleAchievements,
   type Bindings,
   type TrailState,
 } from './scene/trail-state';
@@ -25,25 +25,11 @@ import { followScroll } from './trail-scroll';
 const ROOMY =
   '(min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (prefers-reduced-motion: no-preference)';
 
-/** Unlocked achievements stay in this browser. Storage can be off (private mode): then they last the visit. */
-const ACHIEVEMENTS_KEY = 'nicovegasr:camp-achievements';
-
-const savedAchievements = (): AchievementId[] => {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(ACHIEVEMENTS_KEY) ?? '[]');
-    return Array.isArray(saved) ? saved.filter(isAchievement) : [];
-  } catch {
-    return [];
-  }
-};
-
-const saveAchievements = (unlocked: readonly AchievementId[]) => {
-  try {
-    localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify(unlocked));
-  } catch {
-    // Nothing to do: they still count for this visit.
-  }
-};
+const savedAchievements = (): AchievementId[] =>
+  unlockedAchievements().flatMap((id) => {
+    const local = id.replace(/^home\//, '');
+    return id.startsWith('home/') && isAchievement(local) ? [local] : [];
+  });
 
 const start = (root: HTMLElement, stage: HTMLElement, content: TrailContent) => {
   const roomy = window.matchMedia(ROOMY);
@@ -51,12 +37,12 @@ const start = (root: HTMLElement, stage: HTMLElement, content: TrailContent) => 
   const act = (change: (current: TrailState) => TrailState) => {
     const before = state.achievements.unlocked;
     state = change(state);
-    if (state.achievements.unlocked !== before) saveAchievements(state.achievements.unlocked);
+    if (state.achievements.unlocked !== before)
+      unlockAchievements(state.achievements.unlocked.map((id) => `home/${id}` as const));
   };
   const actions: TrailActions = {
     stokeFire: () => act(stokeFire),
     throwStoneAt: (bush) => act((current) => throwStoneAt(current, bush)),
-    toggleAchievements: () => act(toggleAchievements),
   };
   const greeting = greetingFor(new Date().getHours(), content.greetings);
   const group = collectBindings(stage, null);
