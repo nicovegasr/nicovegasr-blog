@@ -6,7 +6,10 @@ import type { Locale } from '@/i18n/locale';
 import SocialLinks from '@/layouts/SocialLinks.astro';
 import ProjectLinks from './ProjectLinks.astro';
 import CampAchievements from './CampAchievements.astro';
-import CampScenery from './CampScenery.astro';
+import CampLandscape from './scenery/CampLandscape.astro';
+import DescentLandscape from './scenery/DescentLandscape.astro';
+import MoorLandscape from './scenery/MoorLandscape.astro';
+import StaircaseLandscape from './scenery/StaircaseLandscape.astro';
 import TrailPanel from './TrailPanel.astro';
 
 interface Props {
@@ -40,7 +43,7 @@ const { locale, copy } = Astro.props;
       ></feColorMatrix>
     </filter>
   </svg>
-  <CampScenery copy={copy}>
+  <CampLandscape copy={copy}>
     <div class="hero" data-s="heroText">
       <h1 class="name">{copy.name}</h1>
       <p class="role">{copy.role}</p>
@@ -53,7 +56,10 @@ const { locale, copy } = Astro.props;
     <div class="photo-links" data-s="projectsS">
       <ProjectLinks locale={locale} label={copy.projectsLink} />
     </div>
-  </CampScenery>
+  </CampLandscape>
+  <DescentLandscape />
+  <StaircaseLandscape />
+  <MoorLandscape copy={copy} />
 
   <div data-if="explOn" class="contents">
     <figure class="explainer" aria-hidden="true" data-s="cardS">

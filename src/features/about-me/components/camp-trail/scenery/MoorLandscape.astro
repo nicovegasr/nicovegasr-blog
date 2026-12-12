@@ -1,0 +1,76 @@
+---
+// The moor: one signpost per skill area and, at the end, my standing desk by the GitHub board.
+import type { AboutMeCopy } from '@/features/about-me/copy';
+import CampDesk from './CampDesk.astro';
+
+interface Props {
+  copy: AboutMeCopy;
+}
+
+const { copy } = Astro.props;
+---
+
+<div data-s="sceneD">
+  <div aria-hidden="true" data-s="worldD">
+    <svg
+      class="world"
+      width="4300"
+      height="720"
+      viewBox="0 0 4300 720"
+      fill="none"
+      stroke="#0a0a0a"
+      stroke-width="2"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    >
+      <path
+        d="M0 470 L180 400 L300 440 L520 360 L700 430 L900 380 L1120 440 L1340 370 L1560 430 L1780 390 L2000 440 L2240 380 L2480 440 L2720 370 L2960 430 L3200 380 L3440 445 L3680 372 L3920 430 L4300 400 V600 H0 Z"
+        fill="#eef1e6"
+        stroke="#c9d6a8"
+      ></path>
+      <path d="M0 590 C400 570 800 600 1280 586 C1760 572 2160 598 4300 584 V720 H0 Z" fill="#f2ead2"></path>
+      <path d="M0 590 C400 570 800 600 1280 586 C1760 572 2160 598 4300 584" stroke="#b9a98a"></path>
+      <path d="M0 604 C420 590 860 612 1300 600 C1760 588 2160 610 4300 598" stroke="#efe6d6" stroke-width="22"></path>
+      <g stroke="#8aa05a" stroke-width="2">
+        <path d="M120 640 l6 -14 l6 14 M260 668 l5 -12 l5 12 M500 650 l6 -14 l6 14 M690 676 l5 -12 l5 12 M900 646 l6 -14 l6 14 M1110 670 l5 -12 l5 12 M1380 650 l6 -14 l6 14 M1540 676 l5 -12 l5 12 M1760 648 l6 -14 l6 14 M1980 672 l5 -12 l5 12 M2230 650 l6 -14 l6 14 M2420 674 l5 -12 l5 12 M2700 652 l6 -14 l6 14 M2980 676 l5 -12 l5 12 M3300 648 l6 -14 l6 14 M3560 672 l5 -12 l5 12 M3900 650 l6 -14 l6 14 M4150 674 l5 -12 l5 12"></path>
+      </g>
+      <g fill="#e2ddd3">
+        <path d="M200 700 q14 -16 28 0 z M620 704 q18 -20 36 0 z M1020 698 q12 -14 24 0 z M1460 704 q18 -20 36 0 z M1900 700 q14 -16 28 0 z M2340 704 q18 -20 36 0 z"></path>
+      </g>
+      <path d="M2750 586 V500" stroke-width="2.5"></path>
+      <path d="M2750 502 L2798 516 L2750 530 Z" fill="#d8ff3e"></path>
+    </svg>
+    <template data-for="postsD" data-alias="q">
+      <div data-s="q.box">
+        <span class="post post-tall"></span>
+        <span data-s="q.sign">
+          <span data-t="q.n"></span>
+        </span>
+      </div>
+    </template>
+  </div>
+  <CampDesk label={copy.deskToggle} />
+</div>
+
+<style>
+  .world {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+  }
+
+  .post {
+    position: absolute;
+    top: 30px;
+    left: 38px;
+    width: 4px;
+    height: 60px;
+    background: #7a6448;
+  }
+
+  .post-tall {
+    left: 14px;
+    height: 94px;
+  }
+</style>

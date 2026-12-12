@@ -10,7 +10,8 @@ The home page: a scroll-driven walk from the camp down to the moor that tells wh
 - `github-activity/`: the GitHub figures, read at build time, and the board that shows them.
 - `components/camp-trail/`: the trail.
   - `CampTrail.astro` chooses between the scene and `CampSummary.astro`, the same content as a plain page for phones, short screens and reduced motion.
-  - `CampStage.astro`, `CampScenery.astro` and `TrailPanel.astro`: the 1280 × 720 scene, its scenery and the text panel.
+  - `CampStage.astro` and `TrailPanel.astro`: the 1280 × 720 scene and its text panel.
+  - `scenery/`: the four landscapes, one component each (camp, descent, staircase and moor, with the standing desk).
   - `trail-content.ts`: what the scene needs, built on the server and handed to the browser as JSON.
   - `camp-trail.ts`: the browser entry; `trail-scroll.ts` turns the scroll into the trail time and `binder.ts` writes each frame into the `data-*` bindings.
   - `scene/`: pure functions from the trail state to the frame bindings, one module per scene, with unit tests.

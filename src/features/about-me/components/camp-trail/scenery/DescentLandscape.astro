@@ -1,0 +1,126 @@
+---
+// The descent: the zigzag down the hill to the lake, with a cairn for each thing I bring.
+---
+
+<div data-s="sceneB">
+  <div aria-hidden="true" data-s="worldB">
+    <svg
+      class="world"
+      width="1280"
+      height="1560"
+      viewBox="0 0 1280 1560"
+      fill="none"
+      stroke="#e9e9e4"
+      stroke-width="1.5"
+    >
+      <path d="M-20 240 C200 190 420 300 640 250 S1040 170 1300 230"></path>
+      <path
+        d="M-20 420 C180 370 400 470 620 420 S1020 350 1300 410"
+        stroke-dasharray="6 8"
+        style="animation:ct-topo 30s linear infinite"
+      ></path>
+      <path d="M-20 610 C220 560 440 660 660 600 S1060 540 1300 600"></path>
+      <path
+        d="M-20 800 C200 750 420 850 640 800 S1040 730 1300 790"
+        stroke-dasharray="6 8"
+        style="animation:ct-topo 40s linear infinite"
+      ></path>
+      <path d="M-20 990 C180 940 400 1040 620 990 S1020 920 1300 980"></path>
+      <path d="M-20 1170 C220 1120 440 1220 660 1170 S1060 1100 1300 1160" stroke-dasharray="6 8"></path>
+    </svg>
+    <svg
+      class="world"
+      width="1280"
+      height="1560"
+      viewBox="0 0 1280 1560"
+      fill="none"
+      stroke="#0a0a0a"
+      stroke-width="2"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    >
+      <path d="M640 182 Q700 120 860 112 Q1040 104 1220 120 Q1300 130 1300 182 Z" fill="#e3edc9"></path>
+      <path d="M884 176 L944 96 L1006 176 Z" fill="#9aa875"></path>
+      <path d="M944 96 L930 176 M944 96 L968 176" stroke="#6f7c4c"></path>
+      <path d="M944 96 L938 176 L954 176 Z" fill="#6f7c4c"></path>
+      <g transform="translate(1100 166)">
+        <path d="M-18 14 L14 4 M-16 4 L16 14" stroke="#c9b49a" stroke-width="6"></path>
+        <path
+          class="flame"
+          d="M0 10 C-10 2 -6 -10 0 -18 C3 -10 10 -6 7 3 C6 7 3 10 0 10 Z"
+          fill="#ffe9a8"
+          style="animation:ct-flick .9s ease-in-out infinite"
+        ></path>
+      </g>
+      <path
+        d="M0 1290 Q160 1262 340 1276 Q560 1296 760 1282 Q980 1266 1140 1284 Q1240 1294 1300 1286 V1600 H0 Z"
+        fill="#e3f1f3"
+      ></path>
+      <path
+        d="M0 1290 Q160 1262 340 1276 Q560 1296 760 1282 Q980 1266 1140 1284 Q1240 1294 1300 1286"
+        stroke="#c9d6a8"
+      ></path>
+      <path
+        d="M80 1330 H150 M260 1352 H340 M520 1326 H580 M940 1340 H1020 M1120 1360 H1190 M680 1380 H760 M380 1410 H460"
+        stroke="#ffffff"
+        stroke-dasharray="10 8"
+        style="animation:ct-ripple 4s linear infinite"
+      ></path>
+      <path fill="#d6e8a8" data-a="d:pinesB"></path>
+      <path stroke="#efe6d6" stroke-width="30" data-a="d:trailB"></path>
+      <path stroke="#0a0a0a" stroke-width="2.5" stroke-dasharray="2 10" data-a="d:trailB"></path>
+      <path stroke="#d8ff3e" stroke-width="5" data-a="d:trailB;stroke-dasharray:lenB;stroke-dashoffset:offB"></path>
+      <g fill="#e2ddd3">
+        <path data-a="d:rocksB"></path>
+      </g>
+      <g stroke="#8fae5a" stroke-width="2.5">
+        <path data-a="d:fernsB"></path>
+      </g>
+    </svg>
+    <template data-for="cairns" data-alias="c">
+      <div data-s="c.box">
+        <span data-s="c.glow"></span>
+        <svg
+          class="cairn"
+          width="80"
+          height="110"
+          viewBox="0 0 80 110"
+          fill="none"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <path d="M14 104 Q12 88 40 86 Q68 88 66 104 Z" fill="#ece4d6" stroke="#0a0a0a" stroke-width="2"></path>
+          <path d="M20 86 Q20 70 40 70 Q60 70 60 86 Z" fill="#ece4d6" stroke="#0a0a0a" stroke-width="2"></path>
+          <path d="M26 70 Q26 58 40 57 Q54 58 54 70 Z" fill="#ece4d6" stroke="#0a0a0a" stroke-width="2"></path>
+          <path d="M40 57 V44" stroke="#0a0a0a" stroke-width="2"></path>
+          <path d="M40 8 L58 26 L40 44 L22 26 Z" stroke="#0a0a0a" stroke-width="2" data-a="fill:c.plate"></path>
+          <path
+            d="M40 14 L52 26 L40 38 L28 26 Z M40 18 V34 M32 26 H48"
+            stroke="#0a0a0a"
+            stroke-width="2.5"
+            stroke-dasharray="120"
+            data-a="stroke-dashoffset:c.off"
+          ></path>
+        </svg>
+        <span data-s="c.tag">
+          <span data-t="c.n"></span>
+        </span>
+      </div>
+    </template>
+  </div>
+</div>
+
+<style>
+  .world,
+  .cairn {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+  }
+
+  .flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+</style>
