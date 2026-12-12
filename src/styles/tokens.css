@@ -63,7 +63,14 @@
   /* Superficie invertida (tarjetas al hover): tinta de fondo, papel de texto */
   --color-invert-surface: #0a0a0a;
   --color-invert-text: #ffffff;
-  --color-invert-muted: #9a9a9a;
+
+  /* Piezas con volumen (lomos, tarjetas con sombra dura): en claro, tinta sobre papel */
+  --color-raised-surface: #ffffff;
+  --color-raised-edge: #0a0a0a;
+  --color-raised-alt-surface: #0a0a0a;
+  --color-raised-alt-text: #ffffff;
+  --color-hard-shadow: #0a0a0a;
+  --color-upcoming-stripe: rgb(250 204 21 / 0.22);
 }
 
 :root[data-theme='dark'] {
@@ -78,5 +85,12 @@
 
   --color-invert-surface: #f2f2f2;
   --color-invert-text: #0c0c0d;
-  --color-invert-muted: #6a6a6a;
+
+  /* En oscuro, volumen con superficies grises en vez de bloques blancos que deslumbran */
+  --color-raised-surface: #161618;
+  --color-raised-edge: #4a4a4f;
+  --color-raised-alt-surface: #2a2a2e;
+  --color-raised-alt-text: #f2f2f2;
+  --color-hard-shadow: #5d7316;
+  --color-upcoming-stripe: rgb(250 204 21 / 0.09);
 }

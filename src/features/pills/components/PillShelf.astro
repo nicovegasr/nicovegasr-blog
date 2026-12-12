@@ -100,7 +100,7 @@ const bookId = (item: PillSeriesCard) => `serie-${item.slug}`;
     display: flex;
     align-items: flex-end;
     padding-inline: var(--space-2);
-    border-bottom: 8px solid var(--color-ink);
+    border-bottom: 8px solid var(--color-raised-edge);
   }
 
   .spines {
@@ -121,9 +121,9 @@ const bookId = (item: PillSeriesCard) => `serie-${item.slug}`;
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-3) 0;
-    border: 2px solid var(--color-ink);
+    border: 2px solid var(--color-raised-edge);
     border-bottom: 0;
-    background: var(--color-paper);
+    background: var(--color-raised-surface);
     color: var(--color-ink);
     text-decoration: none;
     transition:
@@ -133,8 +133,8 @@ const bookId = (item: PillSeriesCard) => `serie-${item.slug}`;
   }
 
   .spines li:nth-child(3n + 2) .spine:not(.is-upcoming, [aria-current='true']) {
-    background: var(--color-invert-surface);
-    color: var(--color-invert-text);
+    background: var(--color-raised-alt-surface);
+    color: var(--color-raised-alt-text);
   }
 
   .spine-title {
@@ -157,7 +157,8 @@ const bookId = (item: PillSeriesCard) => `serie-${item.slug}`;
   .spine.is-upcoming {
     border-style: dashed;
     background:
-      repeating-linear-gradient(-45deg, transparent 0 12px, rgb(250 204 21 / 0.22) 12px 24px), var(--color-paper);
+      repeating-linear-gradient(-45deg, transparent 0 12px, var(--color-upcoming-stripe) 12px 24px),
+      var(--color-raised-surface);
   }
 
   @media (hover: hover) {
@@ -176,8 +177,9 @@ const bookId = (item: PillSeriesCard) => `serie-${item.slug}`;
     --pill-icon-signal: var(--color-accent-ink);
     background: var(--color-accent);
     color: var(--color-accent-ink);
+    border-color: var(--color-ink);
     transform: translateY(-22px);
-    box-shadow: 5px 0 0 var(--color-ink);
+    box-shadow: 5px 0 0 var(--color-hard-shadow);
   }
 
   .spine {
@@ -221,9 +223,9 @@ const bookId = (item: PillSeriesCard) => `serie-${item.slug}`;
     flex-direction: column;
     gap: var(--space-2);
     padding: var(--space-4) var(--space-6) var(--space-6);
-    border: 2px solid var(--color-ink);
-    box-shadow: 6px 6px 0 var(--color-ink);
-    background: var(--color-paper);
+    border: 2px solid var(--color-raised-edge);
+    box-shadow: 6px 6px 0 var(--color-hard-shadow);
+    background: var(--color-raised-surface);
     scroll-margin-top: var(--space-24);
   }
 
@@ -328,7 +330,7 @@ const bookId = (item: PillSeriesCard) => `serie-${item.slug}`;
   @media (hover: hover) {
     .book-start:hover {
       transform: translate(-2px, -2px);
-      box-shadow: 3px 3px 0 var(--color-ink);
+      box-shadow: 3px 3px 0 var(--color-hard-shadow);
     }
   }
 
