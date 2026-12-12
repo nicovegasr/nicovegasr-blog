@@ -137,8 +137,8 @@ export const descentScene = (T: number, contributions: readonly Contribution[], 
           },
     bindings: {
       ...SCENERY,
-      sceneB: `position:absolute;inset:0;background:${PALETTE.sky};visibility:${T < TRAIL.campEnd || T >= TRAIL.staircaseStart ? 'hidden' : 'visible'}`,
-      worldB: `position:absolute;left:0;top:0;width:1280px;height:1560px;transform:translateY(${px(-camera)})`,
+      sceneB: `visibility:${T < TRAIL.campEnd || T >= TRAIL.staircaseStart ? 'hidden' : 'visible'}`,
+      worldB: `transform:translateY(${px(-camera)})`,
       offB: Math.round(LINE.total - travelled),
       cairns: contributions.map((_, index) => {
         const [cairnX, cairnY] = pointAt(PATH, index + 1);
@@ -149,13 +149,13 @@ export const descentScene = (T: number, contributions: readonly Contribution[], 
         const rise = lit ? (time >= LAST_STOP ? 1 : clamp01(time - arrival)) : 0;
         return {
           n: String(index + 1).padStart(2, '0'),
-          box: `position:absolute;left:${centre - 40}px;top:${cairnY - 98}px;width:80px;height:110px`,
-          glow: `position:absolute;left:-30px;top:-34px;width:140px;height:120px;border-radius:50%;background:radial-gradient(rgba(216,255,62,.45),transparent 68%);opacity:${fixed(rise)}`,
+          box: `left:${centre - 40}px;top:${cairnY - 98}px`,
+          glow: `opacity:${fixed(rise)}`,
           plate: lit && rise > 0.6 ? '#ffffff' : '#ece4d6',
           off: Math.round(120 * (1 - rise)),
           tag:
-            `position:absolute;left:${right ? 70 : -22}px;top:20px;font:700 12px var(--font-family-mono);` +
-            `color:${lit ? PALETTE.onAccent : PALETTE.soft};background:${lit ? PALETTE.accent : 'transparent'};padding:2px 6px;border-radius:6px`,
+            `left:${right ? 70 : -22}px;` +
+            `color:${lit ? PALETTE.onAccent : PALETTE.soft};background:${lit ? PALETTE.accent : 'transparent'}`,
         };
       }),
     },

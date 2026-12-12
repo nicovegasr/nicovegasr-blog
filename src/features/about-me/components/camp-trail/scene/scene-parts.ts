@@ -52,7 +52,6 @@ export const PALETTE = {
   sand: 'var(--camp-sand)',
   line: 'var(--camp-line)',
   danger: '#ff7a59',
-  sky: 'var(--camp-sky)',
 } as const;
 
 /** The mascot, wherever it is: one sprite and, while it changes pose, a second one fading in on top. */

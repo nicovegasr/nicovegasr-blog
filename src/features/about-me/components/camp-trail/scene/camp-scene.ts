@@ -135,20 +135,14 @@ export const campScene = (state: TrailState, greeting: string): { bindings: Bind
   return {
     mascot,
     bindings: {
-      sceneA: `position:absolute;inset:0;opacity:${gone ? 0 : 1};visibility:${gone ? 'hidden' : 'visible'}`,
-      heroText: `position:absolute;left:72px;top:92px;width:760px;opacity:${fixed(1 - leaving, 3)};transform:translateY(${px(-60 * leaving)})`,
-      photo:
-        'position:absolute;left:1000px;top:84px;width:196px;height:196px;border-radius:50%;object-fit:cover;' +
-        `border:3px solid #0a0a0a;opacity:${fixed(1 - leaving, 3)};transform:translateY(${px(-60 * leaving)})`,
-      projectsS: `position:absolute;left:958px;top:288px;width:280px;opacity:${fixed(1 - leaving, 3)};transform:translateY(${px(-60 * leaving)})`,
-      smokeW: `position:absolute;inset:0;pointer-events:none;transition:opacity 2.5s;opacity:${raining && rainTime > 1.4 ? 0 : 1}`,
-      fireS:
-        'position:absolute;left:672px;top:556px;width:80px;height:72px;pointer-events:none;transform-origin:50% 92%;' +
-        `transform:scale(${fixed(fireScale, 3)});opacity:${fixed(1 - douse * 0.9)}`,
+      sceneA: `opacity:${gone ? 0 : 1};visibility:${gone ? 'hidden' : 'visible'}`,
+      // The hero text, the portrait and its links leave together.
+      heroS: `opacity:${fixed(1 - leaving, 3)};transform:translateY(${px(-60 * leaving)})`,
+      smokeW: `opacity:${raining && rainTime > 1.4 ? 0 : 1}`,
+      fireS: `transform:scale(${fixed(fireScale, 3)});opacity:${fixed(1 - douse * 0.9)}`,
       pokeS:
-        `position:absolute;left:${px(CAMPFIRE.x - 40 * pokeScale)};top:${px(CAMPFIRE.y - 70 * pokeScale)};` +
-        `width:${px(80 * pokeScale)};height:${px(76 * pokeScale)};border:0;background:transparent;` +
-        `cursor:${raining ? 'default' : 'pointer'};border-radius:40%`,
+        `left:${px(CAMPFIRE.x - 40 * pokeScale)};top:${px(CAMPFIRE.y - 70 * pokeScale)};` +
+        `width:${px(80 * pokeScale)};height:${px(76 * pokeScale)};cursor:${raining ? 'default' : 'pointer'}`,
       tentMaskS: `display:${mask && atCamp ? 'block' : 'none'}`,
       flapS: `opacity:${door > 0 && atCamp ? 1 : 0}`,
       flapL: `M224 549 L196 621 L${fixed(196 + 28 * doorClosing, 1)} 623 Z`,
@@ -156,21 +150,6 @@ export const campScene = (state: TrailState, greeting: string): { bindings: Bind
       zzzS: `opacity:${door >= 1 && atCamp ? 1 : 0}`,
       cueS: `opacity:${fixed(atCamp ? 1 - window01(T, 3.6, 0.35) : 0)}`,
       rainVisible: raining && T < 5.15,
-      birds: [0, 1, 2, 3].map((index) => ({
-        wrap: `position:absolute;left:0;top:${342 + index * 12 + (index % 2) * 8}px;animation:ct-fly ${10 + index * 2}s ${-index * 4.3}s linear infinite`,
-        wing: `display:block;transform-origin:50% 50%;animation:ct-flap ${0.5 + index * 0.07}s ease-in-out infinite`,
-      })),
-      smoke: [0, 1, 2, 3, 4, 5, 6].map(
-        (index) =>
-          `position:absolute;left:${696 + (index % 3) * 8}px;top:${528 - (index % 2) * 6}px;` +
-          `width:${26 + (index % 3) * 8}px;height:${22 + (index % 3) * 6}px;border-radius:50%;background:var(--camp-smoke);` +
-          `border:2px solid var(--camp-smoke-edge);animation:ct-smoke 4.6s ${fixed(-index * 0.66)}s ease-out infinite`,
-      ),
-      sparks: [0, 1, 2, 3, 4].map(
-        (index) =>
-          `position:absolute;left:${30 + index * 5}px;top:${20 + (index % 2) * 8}px;width:4px;height:4px;` +
-          `border-radius:50%;background:#ffd24a;animation:ct-spark ${fixed(1.1 + index * 0.17)}s ${fixed(-index * 0.3)}s ease-out infinite`,
-      ),
     },
   };
 };

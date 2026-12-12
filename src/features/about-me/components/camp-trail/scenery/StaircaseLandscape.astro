@@ -2,8 +2,8 @@
 // The staircase: switchbacks up the mountain, with a signpost for each year of my journey.
 ---
 
-<div data-s="sceneC">
-  <div aria-hidden="true" data-s="worldC">
+<div class="scene" data-s="sceneC">
+  <div class="world-frame" aria-hidden="true" data-s="worldC">
     <svg
       class="world"
       width="1280"
@@ -42,10 +42,10 @@
       <path d="M960 270 L1000 282 L960 294 Z" fill="#d8ff3e"></path>
     </svg>
     <template data-for="posts" data-alias="q">
-      <div data-s="q.box">
-        <span data-s="q.glow"></span>
+      <div class="post-box" data-s="q.box">
+        <span class="glow" data-s="q.glow"></span>
         <span class="post"></span>
-        <span data-s="q.sign">
+        <span class="sign" data-s="q.sign">
           <img class="post-logo" alt="" width="18" height="18" data-a="src:q.logo" />
           <span data-t="q.y"></span>
         </span>
@@ -55,6 +55,54 @@
 </div>
 
 <style>
+  .scene {
+    position: absolute;
+    inset: 0;
+    background: var(--camp-sky);
+  }
+
+  .world-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1280px;
+    height: 1500px;
+  }
+
+  .post-box {
+    position: absolute;
+    width: 80px;
+    height: 92px;
+  }
+
+  /* The signposts already passed glow on the accent. */
+  .glow {
+    position: absolute;
+    top: -30px;
+    left: -30px;
+    width: 140px;
+    height: 110px;
+    border-radius: 50%;
+    background: radial-gradient(rgb(216 255 62 / 0.5), transparent 68%);
+    transition: opacity 0.4s;
+  }
+
+  .sign {
+    position: absolute;
+    top: 6px;
+    left: 0;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 32px;
+    box-sizing: border-box;
+    border: 2px solid var(--camp-edge);
+    border-radius: 5px;
+    font: 700 13px var(--font-family-mono);
+  }
+
   .world {
     position: absolute;
     top: 0;

@@ -46,8 +46,7 @@ const mist = (T: number): readonly string[] => {
     const scale = local < 0.5 ? 0.7 + local * 1.6 : 1.5 - (local - 0.5) * 1.4;
     const width = Math.round((1920 * size) / 100);
     return (
-      `position:absolute;left:${px((1920 * x) / 100)};top:${px((1080 * y) / 100)};width:${width}px;height:${px(width * 0.62)};` +
-      'border-radius:50%;background:radial-gradient(closest-side,var(--camp-mist) 0,var(--camp-mist-edge) 50%,transparent 100%);filter:blur(5px);' +
+      `left:${px((1920 * x) / 100)};top:${px((1080 * y) / 100)};width:${width}px;height:${px(width * 0.62)};` +
       `opacity:${fixed(opacity)};transform:translateX(${Math.round(-140 + 280 * ease(local))}%) scale(${fixed(scale)})`
     );
   });
@@ -60,13 +59,13 @@ export const weather = (T: number, stormy: boolean): Bindings => {
   const misty = mist(T);
   return {
     cloudOn: cover > 0.001,
-    cloudBg: `position:absolute;inset:0;background:${stormy ? '#59626d' : 'var(--camp-cloud-bg)'};opacity:${fixed(clamp01((cover - 0.75) / 0.25))}`,
-    flashS: `position:absolute;inset:0;background:#ffffff;opacity:${stormy && T > 5.12 && T < 5.4 ? fixed(0.85 * (1 - Math.abs(T - 5.2) / 0.2)) : 0}`,
+    cloudBg: `background:${stormy ? '#59626d' : 'var(--camp-cloud-bg)'};opacity:${fixed(clamp01((cover - 0.75) / 0.25))}`,
+    flashS: `opacity:${stormy && T > 5.12 && T < 5.4 ? fixed(0.85 * (1 - Math.abs(T - 5.2) / 0.2)) : 0}`,
     clouds: CLOUDS.map(([x, y, width], index) => {
       const edge = stormy ? '#262a30' : 'var(--camp-cloud-edge)';
       const away = (1 - cover) * (1500 + (index % 4) * 140 + (y > 300 ? 80 : 0));
       return {
-        s: `position:absolute;left:${px(x + side * away)};top:${px(y + (1 - cover) * (index % 2 ? 18 : -18))};width:${width}px;height:${px(width * 0.6)};overflow:visible`,
+        s: `left:${px(x + side * away)};top:${px(y + (1 - cover) * (index % 2 ? 18 : -18))};width:${width}px;height:${px(width * 0.6)}`,
         // Painted through style, not attributes: SVG attributes do not take CSS variables.
         body: `fill:${stormy ? (index % 2 ? '#7f8893' : '#8e97a1') : 'var(--camp-cloud)'};stroke:${edge}`,
         edge: `stroke:${edge}`,

@@ -10,8 +10,8 @@ interface Props {
 const { copy } = Astro.props;
 ---
 
-<div data-s="sceneD">
-  <div aria-hidden="true" data-s="worldD">
+<div class="scene" data-s="sceneD">
+  <div class="world-frame" aria-hidden="true" data-s="worldD">
     <svg
       class="world"
       width="4300"
@@ -41,9 +41,9 @@ const { copy } = Astro.props;
       <path d="M2750 502 L2798 516 L2750 530 Z" fill="#d8ff3e"></path>
     </svg>
     <template data-for="postsD" data-alias="q">
-      <div data-s="q.box">
+      <div class="post-box" data-s="q.box">
         <span class="post post-tall"></span>
-        <span data-s="q.sign">
+        <span class="sign" data-s="q.sign">
           <span data-t="q.n"></span>
         </span>
       </div>
@@ -53,6 +53,38 @@ const { copy } = Astro.props;
 </div>
 
 <style>
+  .scene {
+    position: absolute;
+    inset: 0;
+    background: var(--camp-sky);
+  }
+
+  /* As wide as the moor: with GitHub it reaches the desk (scene/moor-scene.ts). */
+  .world-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 720px;
+  }
+
+  .post-box {
+    position: absolute;
+    top: 468px;
+    width: 150px;
+    height: 130px;
+  }
+
+  .sign {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 6px 12px;
+    border: 2px solid var(--camp-edge);
+    border-radius: 5px;
+    font: 700 15px var(--font-family-display);
+    white-space: nowrap;
+  }
+
   .world {
     position: absolute;
     top: 0;

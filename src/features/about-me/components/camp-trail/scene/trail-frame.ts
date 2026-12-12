@@ -20,13 +20,12 @@ export type TrailActions = {
 };
 
 const sprite = (sheet: string, cell: string, face: number, opacity: number) =>
-  `position:absolute;left:0;top:0;width:128px;height:128px;transform-origin:50% 88%;transform:scaleX(${face});` +
-  `background-image:url(${sheet});background-size:384px 256px;background-position:${cell};opacity:${fixed(opacity, 3)}`;
+  `transform:scaleX(${face});background-image:url(${sheet});background-position:${cell};opacity:${fixed(opacity, 3)}`;
 
 const mascotBindings = (pose: MascotPose): Bindings => ({
   mascot:
-    `position:absolute;left:${px(pose.x)};top:${px(pose.y)};width:128px;height:128px;transform-origin:50% 88%;` +
-    `transform:scale(${pose.scale});filter:brightness(${fixed(pose.dim)});opacity:${fixed(pose.visible)}`,
+    `left:${px(pose.x)};top:${px(pose.y)};transform:scale(${pose.scale});` +
+    `filter:brightness(${fixed(pose.dim)});opacity:${fixed(pose.visible)}`,
   sprite: sprite(pose.sheet, pose.cell, pose.face, pose.next === undefined ? 1 : 1 - pose.next.mix),
   sprite2:
     pose.next === undefined ? 'display:none' : sprite(pose.next.sheet, pose.next.cell, pose.next.face, pose.next.mix),
@@ -59,7 +58,8 @@ const panelBindings = (panel: Panel, scene: ReturnType<typeof sceneAt>): Binding
     showTags: panel.tags !== undefined,
     tags: (panel.tags ?? []).map((tag, index) => ({
       n: tag.name,
-      s: `${tag.aside ? `background:${PALETTE.accent};color:${PALETTE.onAccent};border-color:${PALETTE.accent}` : `background:${PALETTE.paper}`};opacity:${fixed(clamp01(enter * 3 - index * 0.25))}`,
+      aside: String(tag.aside),
+      s: `opacity:${fixed(clamp01(enter * 3 - index * 0.25))}`,
     })),
     showHire: panel.contact !== undefined,
     hireS: `opacity:${fixed(contact)};transform:translateY(${px(16 * (1 - contact))})`,

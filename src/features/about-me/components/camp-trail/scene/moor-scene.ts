@@ -167,14 +167,12 @@ export const moorScene = (
     panel: panelAt(time, stroll, skills, titles, hasGitHub),
     bindings: {
       ...(hasGitHub ? deskBindings({ time, down: desk.down, camera }) : NO_DESK),
-      sceneD: `position:absolute;inset:0;background:${PALETTE.sky};opacity:${fixed(window01(T, TRAIL.moorStart, 0.4), 3)};visibility:${T >= TRAIL.moorStart ? 'visible' : 'hidden'}`,
-      worldD: `position:absolute;left:0;top:0;width:${worldWidth}px;height:720px;transform:translateX(${px(-camera)})`,
+      sceneD: `opacity:${fixed(window01(T, TRAIL.moorStart, 0.4), 3)};visibility:${T >= TRAIL.moorStart ? 'visible' : 'hidden'}`,
+      worldD: `width:${worldWidth}px;transform:translateX(${px(-camera)})`,
       postsD: skills.map((skill, index) => ({
         n: skill.title,
-        box: `position:absolute;left:${(MOOR.stations[index] ?? 0) + 70}px;top:468px;width:150px;height:130px`,
-        sign:
-          'position:absolute;left:0;top:0;padding:6px 12px;border:2px solid var(--camp-edge);border-radius:5px;' +
-          `font:700 15px var(--font-family-display);white-space:nowrap;color:${index === stroll.station ? PALETTE.onAccent : PALETTE.ink};background:${index === stroll.station ? PALETTE.accent : PALETTE.paper}`,
+        box: `left:${(MOOR.stations[index] ?? 0) + 70}px`,
+        sign: `color:${index === stroll.station ? PALETTE.onAccent : PALETTE.ink};background:${index === stroll.station ? PALETTE.accent : PALETTE.paper}`,
       })),
       explOn: explainer !== undefined,
       cardStrong: explainer?.result ?? '',

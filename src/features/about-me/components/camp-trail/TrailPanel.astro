@@ -35,7 +35,7 @@ const { copy } = Astro.props;
   <div data-if="showTags" class="contents">
     <ul class="tags">
       <template data-for="tags" data-alias="t">
-        <li class="tag" data-s="t.s">
+        <li class="tag" data-s="t.s" data-a="data-aside:t.aside">
           <span data-t="t.n"></span>
         </li>
       </template>
@@ -158,8 +158,16 @@ const { copy } = Astro.props;
     padding: 5px 10px;
     border: 1.5px solid var(--camp-edge);
     border-radius: 999px;
+    background: var(--camp-card);
     color: var(--camp-ink);
     font: 500 13px var(--font-family-mono);
+  }
+
+  /* The aside after an area's technologies, on the accent. */
+  .tag[data-aside='true'] {
+    border-color: var(--camp-accent);
+    background: var(--camp-accent);
+    color: var(--camp-on-accent);
   }
 
   .document {

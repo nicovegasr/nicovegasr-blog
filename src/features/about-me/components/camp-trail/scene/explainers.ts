@@ -8,18 +8,28 @@ import { PALETTE } from './scene-parts';
  * a result and a drawing that plays as `progress` goes from 0 to 1.
  */
 
-type Box = { readonly s: string; readonly t: string };
+/** A box of the drawing: its place and look (`s`), its text (`t`) and its kind of box (`k`, styled in CampStage.astro). */
+type Box = { readonly s: string; readonly t: string; readonly k: Kind };
+/** `label`: centred small text; `card`: a label with a frame; `start`/`end` push the text to one side. */
+type Kind = '' | 'label' | 'label start' | 'label end' | 'card';
 export type Explainer = { readonly result: string; readonly caption: string; readonly items: readonly Box[] };
 type Labels = AboutMeCopy['explainers'];
 
-const box = (x: number, y: number, width: number, height: number, style = '', text = ''): Box => ({
-  s: `position:absolute;left:${px(x)};top:${px(y)};width:${px(width)};height:${px(height)};box-sizing:border-box;${style}`,
+const box = (x: number, y: number, width: number, height: number, style = '', text = '', kind: Kind = ''): Box => ({
+  s: `left:${px(x)};top:${px(y)};width:${px(width)};height:${px(height)};${style}`,
   t: text,
+  k: kind,
 });
 
-const LABEL = 'display:flex;align-items:center;justify-content:center;font:600 11px var(--font-family-mono);';
-const LEFT_LABEL = `${LABEL}justify-content:flex-start;`;
-const CARD = `${LABEL}border:2px solid ${PALETTE.ink};border-radius:8px;`;
+/** Shorthands for the boxes that hold text. */
+const label = (x: number, y: number, width: number, height: number, text: string, style = '') =>
+  box(x, y, width, height, style, text, 'label');
+const leftLabel = (x: number, y: number, width: number, height: number, text: string) =>
+  box(x, y, width, height, '', text, 'label start');
+const rightLabel = (x: number, y: number, width: number, height: number, text: string, style = '') =>
+  box(x, y, width, height, style, text, 'label end');
+const card = (x: number, y: number, width: number, height: number, text: string, style: string) =>
+  box(x, y, width, height, style, text, 'card');
 
 /** A background, with text that stays readable on the accent in both themes. */
 const fill = (colour: string): string =>
@@ -48,7 +58,7 @@ const backend = (progress: number, labels: Labels['backend']): Explainer => {
       );
     }),
   );
-  items.push(box(current * 80 - 8, 14, 110, 20, LEFT_LABEL, labels.batches));
+  items.push(leftLabel(current * 80 - 8, 14, 110, 20, labels.batches));
   return { result: labels.result, caption: labels.caption, items };
 };
 
@@ -60,13 +70,13 @@ const infrastructure = (progress: number, labels: Labels['infrastructure']): Exp
   const oldPod = (leavesAt: number): Pod =>
     progress < leavesAt ? 'running' : progress < leavesAt + 0.1 ? 'leaving' : 'hidden';
   const items = [
-    box(0, 44, 104, 34, `${CARD}background:${PALETTE.paper}`, 'Deployment'),
+    card(0, 44, 104, 34, 'Deployment', `background:${PALETTE.paper}`),
     box(104, 60, 20, 2, `background:${PALETTE.ink}`),
     box(122, 20, 2, 82, `background:${PALETTE.ink}`),
     box(124, 20, 20, 2, `background:${PALETTE.ink}`),
     box(124, 100, 20, 2, `background:${PALETTE.ink}`),
-    box(144, 4, 120, 34, `${CARD}background:${PALETTE.paper};opacity:${progress >= 0.9 ? 0.35 : 1}`, 'ReplicaSet v1'),
-    box(144, 84, 120, 34, `${CARD}background:${PALETTE.paper}`, 'ReplicaSet v2'),
+    card(144, 4, 120, 34, 'ReplicaSet v1', `background:${PALETTE.paper};opacity:${progress >= 0.9 ? 0.35 : 1}`),
+    card(144, 84, 120, 34, 'ReplicaSet v2', `background:${PALETTE.paper}`),
   ];
   const pod = (x: number, y: number, state: Pod, fresh: boolean) => {
     if (state === 'hidden') return;
@@ -77,7 +87,7 @@ const infrastructure = (progress: number, labels: Labels['infrastructure']): Exp
           ? `border:2px solid ${PALETTE.ink};background:${PALETTE.stone};opacity:.5`
           : `border:2px solid ${PALETTE.ink};${fill(fresh ? PALETTE.accent : PALETTE.paper)}`;
     const text = state === 'starting' ? labels.starting : state === 'leaving' ? labels.leaving : 'pod';
-    items.push(box(x, y, 90, 34, `${LABEL}border-radius:8px;${look}`, text));
+    items.push(label(x, y, 90, 34, text, `border-radius:8px;${look}`));
   };
   pod(286, 4, oldPod(0.36), false);
   pod(386, 4, oldPod(0.74), false);
@@ -89,23 +99,23 @@ const infrastructure = (progress: number, labels: Labels['infrastructure']): Exp
 /** Logs travel to Graylog; one gets lost, and the fields are checked one by one. */
 const observability = (progress: number, labels: Labels['observability']): Explainer => {
   const items = [
-    box(0, 0, 96, 32, `${CARD}background:${PALETTE.paper}`, 'pod · app'),
+    card(0, 0, 96, 32, 'pod · app', `background:${PALETTE.paper}`),
     box(104, 15, 256, 2, `background:repeating-linear-gradient(90deg,${PALETTE.ink} 0 6px,transparent 6px 10px)`),
-    box(160, -14, 140, 14, LABEL, 'UDP · GELF'),
-    box(368, 0, 112, 32, `${CARD}${fill(progress > 0.92 ? PALETTE.accent : PALETTE.paper)}`, 'Graylog'),
+    label(160, -14, 140, 14, 'UDP · GELF'),
+    card(368, 0, 112, 32, 'Graylog', fill(progress > 0.92 ? PALETTE.accent : PALETTE.paper)),
   ];
   [0, 0.12, 0.24].forEach((delay, index) => {
     const travel = clamp01((progress - delay) / 0.3);
     if (travel <= 0 || travel >= 1) return;
     const lost = index === 1 && travel > 0.5;
     items.push(
-      box(
+      label(
         104 + 250 * (lost ? 0.5 : travel),
         lost ? 8 + 30 * (travel - 0.5) : 8,
         16,
         16,
-        `${LABEL}border-radius:50%;border:2px solid ${PALETTE.ink};background:${lost ? PALETTE.danger : PALETTE.accent};opacity:${lost ? (1 - (travel - 0.5) * 2).toFixed(2) : 1}`,
         lost ? '×' : '',
+        `border-radius:50%;border:2px solid ${PALETTE.ink};background:${lost ? PALETTE.danger : PALETTE.accent};opacity:${lost ? (1 - (travel - 0.5) * 2).toFixed(2) : 1}`,
       ),
     );
   });
@@ -115,19 +125,19 @@ const observability = (progress: number, labels: Labels['observability']): Expla
     const culprit = index === 5 && checking >= 5;
     const cleared = index < checking && !culprit;
     items.push(
-      box(
+      label(
         index * 80,
         64,
         76,
         28,
-        `${LABEL}white-space:nowrap;border-radius:6px;border:2px solid ${index === checking || culprit ? PALETTE.ink : PALETTE.line};` +
+        field,
+        `white-space:nowrap;border-radius:6px;border:2px solid ${index === checking || culprit ? PALETTE.ink : PALETTE.line};` +
           `color:${cleared ? PALETTE.muted : PALETTE.ink};text-decoration:${cleared ? 'line-through' : 'none'};` +
           fill(culprit ? PALETTE.accent : cleared ? PALETTE.sand : PALETTE.paper),
-        field,
       ),
     );
   });
-  if (checking >= 5) items.push(box(330, 98, 150, 18, `${LABEL}justify-content:flex-end;`, labels.conflict));
+  if (checking >= 5) items.push(rightLabel(330, 98, 150, 18, labels.conflict));
   return { result: labels.result, caption: labels.caption, items };
 };
 
@@ -141,19 +151,12 @@ const databases = (progress: number, labels: Labels['databases']): Explainer => 
     result: labels.result,
     caption: labels.caption,
     items: [
-      box(0, 10, 90, 20, LEFT_LABEL, labels.withoutIndex),
-      box(0, 72, 90, 20, LEFT_LABEL, labels.withIndex),
+      leftLabel(0, 10, 90, 20, labels.withoutIndex),
+      leftLabel(0, 72, 90, 20, labels.withIndex),
       ...Array.from({ length: 22 }, (_, index) =>
         page(96 + index * 17, 6, PALETTE.ink, index < scanned ? PALETTE.ink : PALETTE.paper),
       ),
-      box(
-        96,
-        36,
-        380,
-        16,
-        `${LABEL}justify-content:flex-end;color:${PALETTE.soft}`,
-        scanned >= 22 ? labels.andSoOn : '',
-      ),
+      rightLabel(96, 36, 380, 16, scanned >= 22 ? labels.andSoOn : '', `color:${PALETTE.soft}`),
       ...Array.from({ length: 3 }, (_, index) =>
         page(96 + index * 17, 68, PALETTE.ink, index < indexed ? PALETTE.accent : PALETTE.paper),
       ),
@@ -185,18 +188,18 @@ const ai = (progress: number, labels: Labels['ai']): Explainer => {
     result: labels.result,
     caption: labels.caption,
     items: [
-      box(0, 18, 86, 86, `${LABEL}border-radius:10px;background:${PALETTE.ink};color:${PALETTE.paper}`, labels.myRules),
-      box(98, 18, 200, 16, LEFT_LABEL, 'Claude Code'),
-      box(98, 64, 200, 16, LEFT_LABEL, 'Codex'),
+      label(0, 18, 86, 86, labels.myRules, `border-radius:10px;background:${PALETTE.ink};color:${PALETTE.paper}`),
+      leftLabel(98, 18, 200, 16, 'Claude Code'),
+      leftLabel(98, 64, 200, 16, 'Codex'),
       ...work(38, 18, 21),
       ...work(84, 14, 17),
-      box(
+      label(
         392,
         18,
         88,
         86,
-        `${LABEL}border-radius:10px;border:2px solid ${PALETTE.ink};${fill(progress > 0.9 ? PALETTE.accent : PALETTE.paper)}`,
         labels.myReview,
+        `border-radius:10px;border:2px solid ${PALETTE.ink};${fill(progress > 0.9 ? PALETTE.accent : PALETTE.paper)}`,
       ),
     ],
   };
@@ -214,7 +217,7 @@ const frontend = (progress: number, labels: Labels['frontend']): Explainer => {
     result: labels.result,
     caption: labels.caption,
     items: rows.flatMap((row, index) => [
-      box(0, 8 + index * 40, 110, 20, LEFT_LABEL, labels.visits[index] ?? ''),
+      leftLabel(0, 8 + index * 40, 110, 20, labels.visits[index] ?? ''),
       ...Array.from({ length: row.requests }, (_, request) =>
         box(
           118 + request * 18,

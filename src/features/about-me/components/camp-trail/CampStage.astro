@@ -18,6 +18,8 @@ interface Props {
 }
 
 const { locale, copy } = Astro.props;
+/** The wind over the camp: the height of each gust. */
+const GUSTS = [356, 404, 448, 590, 640, 694];
 ---
 
 <div class="frame">
@@ -44,7 +46,7 @@ const { locale, copy } = Astro.props;
     </filter>
   </svg>
   <CampLandscape copy={copy}>
-    <div class="hero" data-s="heroText">
+    <div class="hero" data-s="heroS">
       <h1 class="name">{copy.name}</h1>
       <p class="role">{copy.role}</p>
       <p class="intro">{copy.intro}</p>
@@ -52,8 +54,8 @@ const { locale, copy } = Astro.props;
         <SocialLinks />
       </div>
     </div>
-    <img src="/nicolas-vegas.webp" alt={copy.portraitAlt} width="196" height="196" data-s="photo" />
-    <div class="photo-links" data-s="projectsS">
+    <img class="photo" src="/nicolas-vegas.webp" alt={copy.portraitAlt} width="196" height="196" data-s="heroS" />
+    <div class="photo-links" data-s="heroS">
       <ProjectLinks locale={locale} label={copy.projectsLink} />
     </div>
   </CampLandscape>
@@ -71,7 +73,7 @@ const { locale, copy } = Astro.props;
       </p>
       <div class="explainer-drawing">
         <template data-for="cardItems" data-alias="b">
-          <span data-s="b.s">
+          <span class="explainer-box" data-s="b.s" data-a="data-kind:b.k">
             <span data-t="b.t"></span>
           </span>
         </template>
@@ -81,8 +83,8 @@ const { locale, copy } = Astro.props;
 
   <div class="mascot-wrap" aria-hidden="true" data-s="mascot">
     <span class="mascot-shadow"></span>
-    <div data-s="sprite"></div>
-    <div data-s="sprite2"></div>
+    <div class="sprite" data-s="sprite"></div>
+    <div class="sprite" data-s="sprite2"></div>
     <span class="emote" data-s="emoteS">
       <span data-t="emote"></span>
     </span>
@@ -97,7 +99,7 @@ const { locale, copy } = Astro.props;
     <span>z</span>
   </span>
   <template data-for="coins" data-alias="k">
-    <span aria-hidden="true" data-s="k"></span>
+    <span class="coin" aria-hidden="true" data-s="k"></span>
   </template>
 
   <TrailPanel copy={copy} />
@@ -115,13 +117,19 @@ const { locale, copy } = Astro.props;
   <div data-if="misting" class="contents">
     <div class="mist" aria-hidden="true">
       <template data-for="mist" data-alias="b">
-        <span data-s="b"></span>
+        <span class="mist-puff" data-s="b"></span>
       </template>
     </div>
   </div>
-  <template data-for="gusts" data-alias="g">
-    <span aria-hidden="true" data-s="g"></span>
-  </template>
+  <div data-if="gusting" class="contents">
+    {GUSTS.map((top, index) => (
+      <span
+        class="gust"
+        aria-hidden="true"
+        style={`top:${top}px;width:${140 + (index % 3) * 60}px;animation-duration:${1.6 + (index % 3) * 0.4}s;animation-delay:${-index * 0.37}s`}
+      />
+    ))}
+  </div>
 
   <div data-if="rainVisible" class="contents">
     <div class="rain-shade" aria-hidden="true"></div>
@@ -144,9 +152,9 @@ const { locale, copy } = Astro.props;
   <CampAchievements locale={locale} copy={copy.achievements} />
   <div data-if="cloudOn" class="contents">
     <div class="clouds" aria-hidden="true">
-      <div data-s="cloudBg"></div>
+      <div class="cloud-bg" data-s="cloudBg"></div>
       <template data-for="clouds" data-alias="c">
-        <svg viewBox="0 0 400 240" data-s="c.s">
+        <svg class="cloud" viewBox="0 0 400 240" data-s="c.s">
           <path
             d="M60 214 C4 214 2 136 58 128 C50 66 124 42 154 84 C168 22 258 16 272 78 C306 44 372 66 360 122 C404 128 404 214 350 214 Z"
             stroke-width="3"
@@ -163,7 +171,7 @@ const { locale, copy } = Astro.props;
           ></path>
         </svg>
       </template>
-      <div data-s="flashS"></div>
+      <div class="flash" data-s="flashS"></div>
     </div>
   </div>
 </div>
@@ -208,6 +216,31 @@ const { locale, copy } = Astro.props;
     color: var(--camp-soft-strong);
     font-size: 17px;
     line-height: 1.55;
+  }
+
+  .hero {
+    position: absolute;
+    top: 92px;
+    left: 72px;
+    width: 760px;
+  }
+
+  .photo {
+    position: absolute;
+    top: 84px;
+    left: 1000px;
+    width: 196px;
+    height: 196px;
+    border: 3px solid #0a0a0a;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .photo-links {
+    position: absolute;
+    top: 288px;
+    left: 958px;
+    width: 280px;
   }
 
   .hero-links {
@@ -260,6 +293,46 @@ const { locale, copy } = Astro.props;
     position: relative;
     height: 124px;
     margin-top: 18px;
+  }
+
+  /* The boxes of the explainer's drawing; scene/explainers.ts gives each its place, colours and kind. */
+  .explainer-box {
+    position: absolute;
+    box-sizing: border-box;
+  }
+
+  .explainer-box:is([data-kind~='label'], [data-kind~='card']) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 600 11px var(--font-family-mono);
+  }
+
+  .explainer-box[data-kind~='start'] {
+    justify-content: flex-start;
+  }
+
+  .explainer-box[data-kind~='end'] {
+    justify-content: flex-end;
+  }
+
+  .explainer-box[data-kind~='card'] {
+    border: 2px solid var(--camp-ink);
+    border-radius: 8px;
+  }
+
+  .mascot-wrap,
+  .sprite {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 128px;
+    height: 128px;
+    transform-origin: 50% 88%;
+  }
+
+  .sprite {
+    background-size: 384px 256px;
   }
 
   .mascot-shadow {
@@ -369,6 +442,24 @@ const { locale, copy } = Astro.props;
     transform: translateX(-50%);
   }
 
+  .coin {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #0a0a0a;
+    border-radius: 50%;
+    background: #d8ff3e;
+  }
+
+  .gust {
+    position: absolute;
+    left: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: rgb(10 10 10 / 0.22);
+    animation: ct-wind 1.6s linear infinite;
+  }
+
   .mist {
     position: absolute;
     top: -180px;
@@ -376,6 +467,13 @@ const { locale, copy } = Astro.props;
     width: 1920px;
     height: 1080px;
     pointer-events: none;
+  }
+
+  .mist-puff {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--camp-mist) 0, var(--camp-mist-edge) 50%, transparent 100%);
+    filter: blur(5px);
   }
 
   .rain-shade,
@@ -428,5 +526,20 @@ const { locale, copy } = Astro.props;
     inset: 0;
     overflow: hidden;
     pointer-events: none;
+  }
+
+  .cloud-bg,
+  .flash {
+    position: absolute;
+    inset: 0;
+  }
+
+  .flash {
+    background: #ffffff;
+  }
+
+  .cloud {
+    position: absolute;
+    overflow: visible;
   }
 </style>

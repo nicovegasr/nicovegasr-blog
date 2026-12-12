@@ -2,8 +2,8 @@
 // The descent: the zigzag down the hill to the lake, with a cairn for each thing I bring.
 ---
 
-<div data-s="sceneB">
-  <div aria-hidden="true" data-s="worldB">
+<div class="scene" data-s="sceneB">
+  <div class="world-frame" aria-hidden="true" data-s="worldB">
     <svg
       class="world"
       width="1280"
@@ -78,8 +78,8 @@
       </g>
     </svg>
     <template data-for="cairns" data-alias="c">
-      <div data-s="c.box">
-        <span data-s="c.glow"></span>
+      <div class="cairn-box" data-s="c.box">
+        <span class="glow" data-s="c.glow"></span>
         <svg
           class="cairn"
           width="80"
@@ -102,7 +102,7 @@
             data-a="stroke-dashoffset:c.off"
           ></path>
         </svg>
-        <span data-s="c.tag">
+        <span class="tag" data-s="c.tag">
           <span data-t="c.n"></span>
         </span>
       </div>
@@ -111,6 +111,45 @@
 </div>
 
 <style>
+  .scene {
+    position: absolute;
+    inset: 0;
+    background: var(--camp-sky);
+  }
+
+  .world-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1280px;
+    height: 1560px;
+  }
+
+  .cairn-box {
+    position: absolute;
+    width: 80px;
+    height: 110px;
+  }
+
+  /* A lit cairn glows on the accent. */
+  .glow {
+    position: absolute;
+    top: -34px;
+    left: -30px;
+    width: 140px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(rgb(216 255 62 / 0.45), transparent 68%);
+  }
+
+  .tag {
+    position: absolute;
+    top: 20px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font: 700 12px var(--font-family-mono);
+  }
+
   .world,
   .cairn {
     position: absolute;

@@ -2,6 +2,7 @@
 // The camp: the postcard the page opens on, with the fire and what lives around it.
 // The hero (name, photo and links) comes in through the slot.
 import type { AboutMeCopy } from '@/features/about-me/copy';
+import { SPRITES } from '../scene/scene-parts';
 
 interface Props {
   copy: AboutMeCopy;
@@ -38,9 +39,22 @@ const FIREFLIES = [
   [560, 470, 2.6],
 ] as const;
 const flameStyle = (duration: number, delay = 0) => `animation:ct-flameA ${duration}s ${delay}s ease-in-out infinite`;
+/** Birds crossing the sky, smoke rising from the fire and its sparks: they never stop, so they are drawn once here. */
+const BIRDS = [0, 1, 2, 3];
+const SMOKE = [0, 1, 2, 3, 4, 5, 6];
+const SPARKS = [0, 1, 2, 3, 4];
+/** Where each leaf flies when a stone lands in a bush: [dx, dy]. */
+const LEAVES = [
+  [-26, -30],
+  [18, -36],
+  [30, -8],
+  [-34, -6],
+  [-8, -42],
+  [12, 14],
+] as const;
 ---
 
-<div data-s="sceneA">
+<div class="scene" data-s="sceneA">
   <img class="camp" src="/images/camp/campamento.webp" alt={copy.campAlt} width="1280" height="853" />
   <svg class="sky" aria-hidden="true" width="1280" height="720" viewBox="0 0 1280 720" fill="#ffffff" stroke="#0a0a0a">
     <g style="animation:ct-cloud 70s linear infinite">
@@ -64,9 +78,13 @@ const flameStyle = (duration: number, delay = 0) => `animation:ct-flameA ${durat
       <span class="star" style={`left:${x}px;top:${y}px;--size:${size}px;animation-delay:${delay}s`} />
     ))}
   </div>
-  <template data-for="birds" data-alias="b">
-    <div data-s="b.wrap">
+  {BIRDS.map((index) => (
+    <div
+      class="bird"
+      style={`top:${342 + index * 12 + (index % 2) * 8}px;animation-duration:${10 + index * 2}s;animation-delay:${-index * 4.3}s`}
+    >
       <svg
+        class="bird-wing"
         width="26"
         height="12"
         viewBox="0 0 26 12"
@@ -74,30 +92,32 @@ const flameStyle = (duration: number, delay = 0) => `animation:ct-flameA ${durat
         stroke="#0a0a0a"
         stroke-width="2"
         stroke-linecap="round"
-        data-s="b.wing"
+        style={`animation-duration:${0.5 + index * 0.07}s`}
       >
-        <path d="M1 6 Q7 0 13 6 Q19 0 25 6"></path>
+        <path d="M1 6 Q7 0 13 6 Q19 0 25 6" />
       </svg>
     </div>
-  </template>
+  ))}
   <div class="layer">
-    <div aria-hidden="true" data-s="mooseS">
-      <div data-s="mooseSprite"></div>
+    <div class="moose" aria-hidden="true" data-s="mooseS">
+      <div class="animal" style={`background-image:url(${SPRITES.moose})`}></div>
     </div>
-    <button type="button" aria-label={copy.throwStone} data-on="click:hit0" data-s="bush0.wrap">
-      <span data-s="bush0.pair">
-        <i data-s="bush0.eye"></i>
-        <i data-s="bush0.eye"></i>
-      </span>
-    </button>
-    <button type="button" aria-label={copy.throwStone} data-on="click:hit1" data-s="bush1.wrap">
-      <span data-s="bush1.pair">
-        <i data-s="bush1.eye"></i>
-        <i data-s="bush1.eye"></i>
-      </span>
-    </button>
+    {[0, 1].map((bush) => (
+      <button
+        type="button"
+        class="bush"
+        aria-label={copy.throwStone}
+        data-on={`click:hit${bush}`}
+        data-s={`bush${bush}`}
+      >
+        <span class="eyes">
+          <i class="eye" />
+          <i class="eye" />
+        </span>
+      </button>
+    ))}
     <div data-if="wolfOn" class="contents">
-      <span aria-hidden="true" data-s="stoneS">
+      <span class="thrown" aria-hidden="true" data-s="stoneS">
         <svg class="stone" width="14" height="12" viewBox="0 0 14 12">
           <path
             d="M2 7 C1 3 5 1 8 1 C12 1 13 5 12 8 C11 11 4 11 2 7 Z"
@@ -107,27 +127,33 @@ const flameStyle = (duration: number, delay = 0) => `animation:ct-flameA ${durat
           ></path>
         </svg>
       </span>
-      <span aria-hidden="true" data-s="leavesS">
-        <template data-for="leaves" data-alias="l">
-          <i data-s="l"></i>
-        </template>
+      <span class="leaves" aria-hidden="true" data-s="leavesS">
+        {LEAVES.map(([dx, dy]) => (
+          <i class="leaf" style={`--dx:${dx}px;--dy:${dy}px`} />
+        ))}
       </span>
-      <span aria-hidden="true" data-s="wolfS">
-        <span data-s="bangS">!</span>
-        <div data-s="wolfSprite"></div>
+      <span class="wolf" aria-hidden="true" data-s="wolfS">
+        <span class="bang" data-s="bangS">
+          !
+        </span>
+        <div class="animal" style={`background-image:url(${SPRITES.wolf})`}></div>
       </span>
     </div>
-    <div data-s="smokeW">
-      <template data-for="smoke" data-alias="m">
-        <span aria-hidden="true" data-s="m"></span>
-      </template>
+    <div class="smoke" data-s="smokeW">
+      {SMOKE.map((index) => (
+        <span
+          class="puff"
+          aria-hidden="true"
+          style={`left:${696 + (index % 3) * 8}px;top:${528 - (index % 2) * 6}px;width:${26 + (index % 3) * 8}px;height:${22 + (index % 3) * 6}px;animation-delay:${(-index * 0.66).toFixed(2)}s`}
+        />
+      ))}
     </div>
     <div class="fireflies" aria-hidden="true">
       {FIREFLIES.map(([x, y, delay]) => (
         <span class="firefly" style={`left:${x}px;top:${y}px;animation-delay:${delay}s,${delay / 2}s`} />
       ))}
     </div>
-    <div aria-hidden="true" data-s="fireS">
+    <div class="fire" aria-hidden="true" data-s="fireS">
       <span class="fire-glow"></span>
       <svg
         class="flames"
@@ -160,16 +186,24 @@ const flameStyle = (duration: number, delay = 0) => `animation:ct-flameA ${durat
           style={flameStyle(0.55, 0.3)}
         ></path>
       </svg>
-      <template data-for="sparks" data-alias="k">
-        <span data-s="k"></span>
-      </template>
+      {SPARKS.map((index) => (
+        <span
+          class="spark"
+          style={`left:${30 + index * 5}px;top:${20 + (index % 2) * 8}px;animation-duration:${(1.1 + index * 0.17).toFixed(2)}s;animation-delay:${(-index * 0.3).toFixed(2)}s`}
+        />
+      ))}
     </div>
-    <button type="button" aria-label={copy.stokeFire} data-on="click:poke" data-s="pokeS"></button>
+    <button type="button" class="poke" aria-label={copy.stokeFire} data-on="click:poke" data-s="pokeS"></button>
   </div>
   <slot />
 </div>
 
 <style>
+  .scene {
+    position: absolute;
+    inset: 0;
+  }
+
   .camp {
     position: absolute;
     top: -80px;
@@ -199,6 +233,144 @@ const flameStyle = (duration: number, delay = 0) => `animation:ct-flameA ${durat
   .stone {
     display: block;
     animation: ct-spin 0.4s linear infinite;
+  }
+
+  .bird {
+    position: absolute;
+    top: 0;
+    left: 0;
+    animation: ct-fly 10s linear infinite;
+  }
+
+  .bird-wing {
+    display: block;
+    transform-origin: 50% 50%;
+    animation: ct-flap 0.5s ease-in-out infinite;
+  }
+
+  /* The moose and the wolf: a 128 px cell of their 3 × 2 sheet, facing --face. */
+  .moose,
+  .wolf {
+    position: absolute;
+    width: 128px;
+    height: 128px;
+    pointer-events: none;
+    transform-origin: 50% 86%;
+  }
+
+  .moose {
+    top: 379px;
+    transform: scale(0.4);
+  }
+
+  .animal {
+    width: 128px;
+    height: 128px;
+    background-size: 384px 256px;
+    background-position: var(--cell);
+    transform: scaleX(var(--face));
+  }
+
+  .bush {
+    position: absolute;
+    display: block;
+    padding: 14px;
+    border: 0;
+    background-color: transparent;
+    cursor: pointer;
+  }
+
+  .eyes {
+    display: flex;
+    gap: 1.5px;
+    animation: ct-blink 3.2s ease-in-out infinite;
+  }
+
+  .eye {
+    display: block;
+    width: 6px;
+    height: 6.9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 55%, #111 0 1.3px, #fff2a8 1.8px);
+    box-shadow: 0 0 6px rgb(255 236 140 / 0.55);
+  }
+
+  .thrown,
+  .leaves {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .leaf {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 7px;
+    height: 4px;
+    border: 1px solid #1d1d1b;
+    border-radius: 50% 0;
+    background: #7fae52;
+    animation: ct-leaf 0.7s ease-out forwards;
+  }
+
+  .leaf:nth-child(even) {
+    background: #5d8a3c;
+  }
+
+  .bang {
+    position: absolute;
+    top: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 22px;
+    border-radius: 6px;
+    background: #0a0a0a;
+    color: #d8ff3e;
+    font: 700 15px var(--font-family-mono);
+  }
+
+  .smoke {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: opacity 2.5s;
+  }
+
+  .puff {
+    position: absolute;
+    border: 2px solid var(--camp-smoke-edge);
+    border-radius: 50%;
+    background: var(--camp-smoke);
+    animation: ct-smoke 4.6s ease-out infinite;
+  }
+
+  /* Centred on the campfire (CAMP.fire in scene/camp-scene.ts). */
+  .fire {
+    position: absolute;
+    top: 556px;
+    left: 672px;
+    width: 80px;
+    height: 72px;
+    pointer-events: none;
+    transform-origin: 50% 92%;
+  }
+
+  .spark {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #ffd24a;
+    animation: ct-spark 1.1s ease-out infinite;
+  }
+
+  .poke {
+    position: absolute;
+    border: 0;
+    border-radius: 40%;
+    background-color: transparent;
   }
 
   .night-sky,

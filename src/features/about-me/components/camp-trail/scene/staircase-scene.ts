@@ -170,7 +170,7 @@ const coins = (climb: Climb, camera: number): readonly string[] => {
     const angle = Math.PI * (0.15 + (0.7 * index) / 7);
     const x = climb.x - 6 + Math.cos(angle) * 70 * burst;
     const y = climb.y - camera - 120 - Math.sin(angle) * 90 * burst + 160 * burst * burst;
-    return `position:absolute;left:${px(x)};top:${px(y)};width:12px;height:12px;border-radius:50%;background:#d8ff3e;border:2px solid #0a0a0a;opacity:${fixed(1 - burst * burst)}`;
+    return `left:${px(x)};top:${px(y)};opacity:${fixed(1 - burst * burst)}`;
   });
 };
 
@@ -213,8 +213,8 @@ export const staircaseScene = (T: number, milestones: readonly Milestone[], titl
           },
     bindings: {
       ...SCENERY,
-      sceneC: `position:absolute;inset:0;background:${PALETTE.sky};visibility:${T >= TRAIL.staircaseStart && T < TRAIL.moorStart ? 'visible' : 'hidden'}`,
-      worldC: `position:absolute;left:0;top:0;width:1280px;height:1500px;transform:translateY(${px(-camera)})`,
+      sceneC: `visibility:${T >= TRAIL.staircaseStart && T < TRAIL.moorStart ? 'visible' : 'hidden'}`,
+      worldC: `transform:translateY(${px(-camera)})`,
       offC: Math.round(LINE.total - climb.travelled),
       coins: coins(climb, camera),
       posts: milestones.map((milestone, index) => {
@@ -223,12 +223,9 @@ export const staircaseScene = (T: number, milestones: readonly Milestone[], titl
         return {
           y: milestone.year,
           logo: milestone.organization?.logo ?? '',
-          box: `position:absolute;left:${x > 1000 ? x + 34 : x - 114}px;top:${y - 92}px;width:80px;height:92px`,
-          glow: `position:absolute;left:-30px;top:-30px;width:140px;height:110px;border-radius:50%;background:radial-gradient(rgba(216,255,62,.5),transparent 68%);opacity:${lit ? 1 : 0};transition:opacity .4s`,
-          sign:
-            'position:absolute;left:0;top:6px;width:96px;height:32px;box-sizing:border-box;border:2px solid var(--camp-edge);border-radius:5px;' +
-            'display:flex;gap:6px;align-items:center;justify-content:center;font:700 13px var(--font-family-mono);' +
-            `color:${lit ? PALETTE.onAccent : PALETTE.ink};background:${lit ? PALETTE.accent : 'var(--camp-sign)'}`,
+          box: `left:${x > 1000 ? x + 34 : x - 114}px;top:${y - 92}px`,
+          glow: `opacity:${lit ? 1 : 0}`,
+          sign: `color:${lit ? PALETTE.onAccent : PALETTE.ink};background:${lit ? PALETTE.accent : 'var(--camp-sign)'}`,
         };
       }),
     },

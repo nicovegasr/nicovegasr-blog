@@ -145,20 +145,7 @@ const { locale, copy, content, github } = Astro.props;
   /* Night: the drawn landscape goes under moonlight; fire, eyes, signs and text keep their own light. */
   :global(:root[data-theme='dark'])
     .camp-stage
-    :global(
-      :is(
-        img.camp,
-        svg.sky,
-        .post,
-        .tent-mask,
-        .tent-door,
-        .stone,
-        [data-s='mooseSprite'],
-        [data-s='wolfSprite'],
-        [data-s='b.wing'],
-        [data-s='leavesS']
-      )
-    ) {
+    :global(:is(img.camp, svg.sky, .post, .tent-mask, .tent-door, .stone, .animal, .bird-wing, .leaves)) {
     filter: url('#ct-night');
   }
 
@@ -166,7 +153,7 @@ const { locale, copy, content, github } = Astro.props;
     filter: url('#ct-trail');
   }
 
-  :global(:root[data-theme='dark']) .camp-stage :global(:is([data-s='sprite'], [data-s='sprite2'])) {
+  :global(:root[data-theme='dark']) .camp-stage :global(.sprite) {
     filter: url('#ct-moonlit');
   }
 
