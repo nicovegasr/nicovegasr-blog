@@ -65,7 +65,9 @@ test('the stone thrown at a bush wakes the wolf', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('[data-camp-trail]')).toHaveClass(/is-ready/);
   await page.locator('[data-on="click:hit0"]').click({ force: true });
-  await expect(page.locator('[data-s="wolfSprite"]')).toHaveAttribute('style', /lobo\.webp/, { timeout: 3_000 });
+  const wolf = page.locator('[data-s="wolfS"]');
+  await expect(wolf).toBeVisible({ timeout: 3_000 });
+  await expect(wolf.locator('div')).toHaveAttribute('style', /lobo\.webp/);
 });
 
 test('waking the wolf unlocks an achievement that the header keeps for the next visit', async ({ page }) => {
