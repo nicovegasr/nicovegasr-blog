@@ -1,0 +1,86 @@
+---
+// The card shown at each skill area's stop on the moor: a result, a caption and a small drawing
+// that plays while the mascot stands there (scene/explainers.ts).
+---
+
+<div data-if="explOn" class="contents">
+  <figure class="explainer" aria-hidden="true" data-s="cardS">
+    <p class="explainer-result">
+      <span data-t="cardStrong"></span>
+    </p>
+    <p class="explainer-caption">
+      <span data-t="cardCap"></span>
+    </p>
+    <div class="explainer-drawing">
+      <template data-for="cardItems" data-alias="b">
+        <span class="explainer-box" data-s="b.s" data-a="data-kind:b.k">
+          <span data-t="b.t"></span>
+        </span>
+      </template>
+    </div>
+  </figure>
+</div>
+
+<style>
+  .contents {
+    display: contents;
+  }
+
+  .explainer {
+    position: absolute;
+    top: 100px;
+    left: 700px;
+    width: 520px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 18px 20px 20px;
+    border: 2px solid var(--camp-edge);
+    border-radius: 14px;
+    background: var(--camp-card);
+    box-shadow: 6px 6px 0 var(--camp-accent);
+  }
+
+  .explainer-result {
+    margin: 0;
+    font: 700 38px/1 var(--font-family-display);
+    letter-spacing: -0.03em;
+  }
+
+  .explainer-caption {
+    margin: 6px 0 0;
+    color: var(--camp-soft-strong);
+    font: 500 14px/1.4 var(--font-family-body);
+  }
+
+  .explainer-drawing {
+    position: relative;
+    height: 124px;
+    margin-top: 18px;
+  }
+
+  /* The boxes of the explainer's drawing; scene/explainers.ts gives each its place, colours and kind. */
+  .explainer-box {
+    position: absolute;
+    box-sizing: border-box;
+  }
+
+  .explainer-box:is([data-kind~='label'], [data-kind~='card']) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 600 11px var(--font-family-mono);
+  }
+
+  .explainer-box[data-kind~='start'] {
+    justify-content: flex-start;
+  }
+
+  .explainer-box[data-kind~='end'] {
+    justify-content: flex-end;
+  }
+
+  .explainer-box[data-kind~='card'] {
+    border: 2px solid var(--camp-ink);
+    border-radius: 8px;
+  }
+</style>
