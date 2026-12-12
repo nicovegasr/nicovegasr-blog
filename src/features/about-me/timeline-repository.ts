@@ -20,6 +20,8 @@ const toTimelineEntry = (entry: TimelineCollectionEntry): TimelineEntry | null =
     title: entry.data.title,
     place: entry.data.place,
     organization: entry.data.organization,
+    organizationUrl: entry.data.organizationUrl,
+    organizationLogo: entry.data.organizationLogo,
     role: entry.data.role,
     sector: entry.data.sector,
     startDate: entry.data.startDate,

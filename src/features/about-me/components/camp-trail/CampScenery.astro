@@ -1,0 +1,518 @@
+---
+// The four landscapes of the trail. The camp hero (name and photo) comes in through the slot.
+import type { AboutMeCopy } from '@/features/about-me/copy';
+
+interface Props {
+  copy: AboutMeCopy;
+}
+
+const { copy } = Astro.props;
+/** Night only: stars around the hero text and the portrait, and fireflies over the grass. [x, y, size, delay] */
+const STARS = [
+  [36, 30, 3, 0],
+  [210, 18, 2, 1.2],
+  [380, 40, 3, 0.4],
+  [560, 22, 2, 2.1],
+  [700, 54, 3, 0.9],
+  [800, 20, 2, 1.7],
+  [960, 34, 3, 0.2],
+  [1040, 18, 2, 2.4],
+  [1230, 44, 3, 1.1],
+  [1218, 150, 2, 0.6],
+  [1250, 262, 3, 1.9],
+  [920, 236, 2, 1.4],
+  [880, 150, 3, 2.8],
+  [640, 330, 2, 0.3],
+  [470, 352, 3, 1.5],
+  [760, 300, 2, 2.2],
+  [30, 330, 2, 0.8],
+] as const;
+const FIREFLIES = [
+  [330, 610, 0],
+  [470, 548, 1.3],
+  [700, 640, 0.6],
+  [880, 560, 2.1],
+  [1010, 612, 0.9],
+  [1160, 540, 1.7],
+  [560, 470, 2.6],
+] as const;
+const flameStyle = (duration: number, delay = 0) => `animation:ct-flameA ${duration}s ${delay}s ease-in-out infinite`;
+---
+
+<div data-s="sceneA">
+  <img class="camp" src="/images/camp/campamento.webp" alt={copy.campAlt} width="1280" height="853" />
+  <svg class="sky" aria-hidden="true" width="1280" height="720" viewBox="0 0 1280 720" fill="#ffffff" stroke="#0a0a0a">
+    <g style="animation:ct-cloud 70s linear infinite">
+      <path d="M120 46 q3 -18 24 -17 q9 -16 29 -10 q19 -4 23 13 q15 2 14 14 z" stroke-width="2"></path>
+    </g>
+    <g style="animation:ct-cloud 95s -40s linear infinite">
+      <path d="M80 372 q3 -18 24 -17 q9 -16 29 -10 q19 -4 23 13 q15 2 14 14 z" stroke-width="2"></path>
+    </g>
+  </svg>
+  <div class="night-sky" aria-hidden="true">
+    <svg class="moon" width="56" height="56" viewBox="0 0 56 56">
+      <path
+        d="M36 6 A23 23 0 1 0 50 40 A19 19 0 1 1 36 6 Z"
+        fill="#f4efcf"
+        stroke="#0a0a0a"
+        stroke-width="2"
+        stroke-linejoin="round"
+      ></path>
+    </svg>
+    {STARS.map(([x, y, size, delay]) => (
+      <span class="star" style={`left:${x}px;top:${y}px;--size:${size}px;animation-delay:${delay}s`} />
+    ))}
+  </div>
+  <template data-for="birds" data-alias="b">
+    <div data-s="b.wrap">
+      <svg
+        width="26"
+        height="12"
+        viewBox="0 0 26 12"
+        fill="none"
+        stroke="#0a0a0a"
+        stroke-width="2"
+        stroke-linecap="round"
+        data-s="b.wing"
+      >
+        <path d="M1 6 Q7 0 13 6 Q19 0 25 6"></path>
+      </svg>
+    </div>
+  </template>
+  <div class="layer">
+    <div aria-hidden="true" data-s="mooseS">
+      <div data-s="mooseSprite"></div>
+    </div>
+    <button type="button" aria-label={copy.throwStone} data-on="click:hit0" data-s="bush0.wrap">
+      <span data-s="bush0.pair">
+        <i data-s="bush0.eye"></i>
+        <i data-s="bush0.eye"></i>
+      </span>
+    </button>
+    <button type="button" aria-label={copy.throwStone} data-on="click:hit1" data-s="bush1.wrap">
+      <span data-s="bush1.pair">
+        <i data-s="bush1.eye"></i>
+        <i data-s="bush1.eye"></i>
+      </span>
+    </button>
+    <div data-if="wolfOn" class="contents">
+      <span aria-hidden="true" data-s="stoneS">
+        <svg class="stone" width="14" height="12" viewBox="0 0 14 12">
+          <path
+            d="M2 7 C1 3 5 1 8 1 C12 1 13 5 12 8 C11 11 4 11 2 7 Z"
+            fill="#a9a69c"
+            stroke="#1d1d1b"
+            stroke-width="1.5"
+          ></path>
+        </svg>
+      </span>
+      <span aria-hidden="true" data-s="leavesS">
+        <template data-for="leaves" data-alias="l">
+          <i data-s="l"></i>
+        </template>
+      </span>
+      <span aria-hidden="true" data-s="wolfS">
+        <span data-s="bangS">!</span>
+        <div data-s="wolfSprite"></div>
+      </span>
+    </div>
+    <div data-s="smokeW">
+      <template data-for="smoke" data-alias="m">
+        <span aria-hidden="true" data-s="m"></span>
+      </template>
+    </div>
+    <div class="fireflies" aria-hidden="true">
+      {FIREFLIES.map(([x, y, delay]) => (
+        <span class="firefly" style={`left:${x}px;top:${y}px;animation-delay:${delay}s,${delay / 2}s`} />
+      ))}
+    </div>
+    <div aria-hidden="true" data-s="fireS">
+      <span class="fire-glow"></span>
+      <svg
+        class="flames"
+        width="80"
+        height="72"
+        viewBox="0 0 80 72"
+        fill="none"
+        stroke="#1d1d1b"
+        stroke-width="2.2"
+        stroke-linejoin="round"
+      >
+        <path
+          class="flame"
+          d="M40 68 C18 66 14 46 24 32 C28 42 32 40 32 30 C32 18 38 10 42 2 C46 14 56 20 54 34 C58 30 60 26 60 22 C70 36 66 66 40 68 Z"
+          fill="#f28c28"
+          style={flameStyle(0.9)}
+        ></path>
+        <path
+          class="flame"
+          d="M40 66 C28 64 26 52 32 42 C34 48 38 48 38 42 C38 34 42 28 44 22 C48 32 54 38 52 50 C52 60 48 66 40 66 Z"
+          fill="#ffc94a"
+          stroke="none"
+          style={flameStyle(0.7, 0.15)}
+        ></path>
+        <path
+          class="flame"
+          d="M40 64 C34 62 34 56 37 50 C39 54 42 52 42 48 C46 54 48 62 40 64 Z"
+          fill="#fff3b8"
+          stroke="none"
+          style={flameStyle(0.55, 0.3)}
+        ></path>
+      </svg>
+      <template data-for="sparks" data-alias="k">
+        <span data-s="k"></span>
+      </template>
+    </div>
+    <button type="button" aria-label={copy.stokeFire} data-on="click:poke" data-s="pokeS"></button>
+  </div>
+  <slot />
+</div>
+
+<div data-s="sceneB">
+  <div aria-hidden="true" data-s="worldB">
+    <svg
+      class="world"
+      width="1280"
+      height="1560"
+      viewBox="0 0 1280 1560"
+      fill="none"
+      stroke="#e9e9e4"
+      stroke-width="1.5"
+    >
+      <path d="M-20 240 C200 190 420 300 640 250 S1040 170 1300 230"></path>
+      <path
+        d="M-20 420 C180 370 400 470 620 420 S1020 350 1300 410"
+        stroke-dasharray="6 8"
+        style="animation:ct-topo 30s linear infinite"
+      ></path>
+      <path d="M-20 610 C220 560 440 660 660 600 S1060 540 1300 600"></path>
+      <path
+        d="M-20 800 C200 750 420 850 640 800 S1040 730 1300 790"
+        stroke-dasharray="6 8"
+        style="animation:ct-topo 40s linear infinite"
+      ></path>
+      <path d="M-20 990 C180 940 400 1040 620 990 S1020 920 1300 980"></path>
+      <path d="M-20 1170 C220 1120 440 1220 660 1170 S1060 1100 1300 1160" stroke-dasharray="6 8"></path>
+    </svg>
+    <svg
+      class="world"
+      width="1280"
+      height="1560"
+      viewBox="0 0 1280 1560"
+      fill="none"
+      stroke="#0a0a0a"
+      stroke-width="2"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    >
+      <path d="M640 182 Q700 120 860 112 Q1040 104 1220 120 Q1300 130 1300 182 Z" fill="#e3edc9"></path>
+      <path d="M884 176 L944 96 L1006 176 Z" fill="#9aa875"></path>
+      <path d="M944 96 L930 176 M944 96 L968 176" stroke="#6f7c4c"></path>
+      <path d="M944 96 L938 176 L954 176 Z" fill="#6f7c4c"></path>
+      <g transform="translate(1100 166)">
+        <path d="M-18 14 L14 4 M-16 4 L16 14" stroke="#c9b49a" stroke-width="6"></path>
+        <path
+          class="flame"
+          d="M0 10 C-10 2 -6 -10 0 -18 C3 -10 10 -6 7 3 C6 7 3 10 0 10 Z"
+          fill="#ffe9a8"
+          style="animation:ct-flick .9s ease-in-out infinite"
+        ></path>
+      </g>
+      <path
+        d="M0 1290 Q160 1262 340 1276 Q560 1296 760 1282 Q980 1266 1140 1284 Q1240 1294 1300 1286 V1600 H0 Z"
+        fill="#e3f1f3"
+      ></path>
+      <path
+        d="M0 1290 Q160 1262 340 1276 Q560 1296 760 1282 Q980 1266 1140 1284 Q1240 1294 1300 1286"
+        stroke="#c9d6a8"
+      ></path>
+      <path
+        d="M80 1330 H150 M260 1352 H340 M520 1326 H580 M940 1340 H1020 M1120 1360 H1190 M680 1380 H760 M380 1410 H460"
+        stroke="#ffffff"
+        stroke-dasharray="10 8"
+        style="animation:ct-ripple 4s linear infinite"
+      ></path>
+      <path fill="#d6e8a8" data-a="d:pinesB"></path>
+      <path stroke="#efe6d6" stroke-width="30" data-a="d:trailB"></path>
+      <path stroke="#0a0a0a" stroke-width="2.5" stroke-dasharray="2 10" data-a="d:trailB"></path>
+      <path stroke="#d8ff3e" stroke-width="5" data-a="d:trailB;stroke-dasharray:lenB;stroke-dashoffset:offB"></path>
+      <g fill="#e2ddd3">
+        <path data-a="d:rocksB"></path>
+      </g>
+      <g stroke="#8fae5a" stroke-width="2.5">
+        <path data-a="d:fernsB"></path>
+      </g>
+    </svg>
+    <template data-for="cairns" data-alias="c">
+      <div data-s="c.box">
+        <span data-s="c.glow"></span>
+        <svg
+          class="cairn"
+          width="80"
+          height="110"
+          viewBox="0 0 80 110"
+          fill="none"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <path d="M14 104 Q12 88 40 86 Q68 88 66 104 Z" fill="#ece4d6" stroke="#0a0a0a" stroke-width="2"></path>
+          <path d="M20 86 Q20 70 40 70 Q60 70 60 86 Z" fill="#ece4d6" stroke="#0a0a0a" stroke-width="2"></path>
+          <path d="M26 70 Q26 58 40 57 Q54 58 54 70 Z" fill="#ece4d6" stroke="#0a0a0a" stroke-width="2"></path>
+          <path d="M40 57 V44" stroke="#0a0a0a" stroke-width="2"></path>
+          <path d="M40 8 L58 26 L40 44 L22 26 Z" stroke="#0a0a0a" stroke-width="2" data-a="fill:c.plate"></path>
+          <path
+            d="M40 14 L52 26 L40 38 L28 26 Z M40 18 V34 M32 26 H48"
+            stroke="#0a0a0a"
+            stroke-width="2.5"
+            stroke-dasharray="120"
+            data-a="stroke-dashoffset:c.off"
+          ></path>
+        </svg>
+        <span data-s="c.tag">
+          <span data-t="c.n"></span>
+        </span>
+      </div>
+    </template>
+  </div>
+</div>
+
+<div data-s="sceneC">
+  <div aria-hidden="true" data-s="worldC">
+    <svg
+      class="world"
+      width="1280"
+      height="1500"
+      viewBox="0 0 1280 1500"
+      fill="none"
+      stroke="#0a0a0a"
+      stroke-width="2"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    >
+      <path
+        d="M520 1330 C600 1100 660 900 720 700 C760 560 800 420 880 330 L980 250 L1060 200 L1140 260 C1200 300 1260 340 1300 380 V1330 Z"
+        fill="#e3edc9"
+      ></path>
+      <path d="M980 250 L1060 200 L1140 260 L1100 270 L1060 240 L1020 275 Z" fill="#ffffff"></path>
+      <path d="M1220 820 L1260 760" stroke="#c9d6a8" stroke-width="1.5"></path>
+      <path d="M0 1320 Q200 1300 420 1312 Q640 1326 860 1314 Q1080 1302 1300 1316 V1520 H0 Z" fill="#e3f1f3"></path>
+      <path d="M0 1320 Q200 1300 420 1312 Q640 1326 860 1314 Q1080 1302 1300 1316" stroke="#c9d6a8"></path>
+      <path
+        d="M60 1370 H140 M300 1392 H380 M560 1366 H620 M820 1384 H900 M1080 1400 H1150 M180 1440 H260"
+        stroke="#ffffff"
+        stroke-dasharray="10 8"
+        style="animation:ct-ripple 4s linear infinite"
+      ></path>
+      <path d="M60 1312 H200 V1322 H60 Z" fill="#c9b49a"></path>
+      <path d="M80 1322 V1342 M130 1322 V1342 M180 1322 V1342"></path>
+      <path fill="#d6e8a8" data-a="d:pinesC"></path>
+      <path stroke="#efe6d6" stroke-width="30" data-a="d:trailC"></path>
+      <path stroke="#bfae92" stroke-width="3" data-a="d:stepsC"></path>
+      <path stroke="#d8ff3e" stroke-width="5" data-a="d:trailC;stroke-dasharray:lenC;stroke-dashoffset:offC"></path>
+      <g fill="#e2ddd3">
+        <path data-a="d:rocksC"></path>
+      </g>
+      <path d="M960 338 V268" stroke-width="2.5"></path>
+      <path d="M960 270 L1000 282 L960 294 Z" fill="#d8ff3e"></path>
+    </svg>
+    <template data-for="posts" data-alias="q">
+      <div data-s="q.box">
+        <span data-s="q.glow"></span>
+        <span class="post"></span>
+        <span data-s="q.sign">
+          <img class="post-logo" alt="" width="18" height="18" data-a="src:q.logo" />
+          <span data-t="q.y"></span>
+        </span>
+      </div>
+    </template>
+  </div>
+</div>
+
+<div data-s="sceneD">
+  <div aria-hidden="true" data-s="worldD">
+    <svg
+      class="world"
+      width="4300"
+      height="720"
+      viewBox="0 0 4300 720"
+      fill="none"
+      stroke="#0a0a0a"
+      stroke-width="2"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    >
+      <path
+        d="M0 470 L180 400 L300 440 L520 360 L700 430 L900 380 L1120 440 L1340 370 L1560 430 L1780 390 L2000 440 L2240 380 L2480 440 L2720 370 L2960 430 L3200 380 L3440 445 L3680 372 L3920 430 L4300 400 V600 H0 Z"
+        fill="#eef1e6"
+        stroke="#c9d6a8"
+      ></path>
+      <path d="M0 590 C400 570 800 600 1280 586 C1760 572 2160 598 4300 584 V720 H0 Z" fill="#f2ead2"></path>
+      <path d="M0 590 C400 570 800 600 1280 586 C1760 572 2160 598 4300 584" stroke="#b9a98a"></path>
+      <path d="M0 604 C420 590 860 612 1300 600 C1760 588 2160 610 4300 598" stroke="#efe6d6" stroke-width="22"></path>
+      <g stroke="#8aa05a" stroke-width="2">
+        <path d="M120 640 l6 -14 l6 14 M260 668 l5 -12 l5 12 M500 650 l6 -14 l6 14 M690 676 l5 -12 l5 12 M900 646 l6 -14 l6 14 M1110 670 l5 -12 l5 12 M1380 650 l6 -14 l6 14 M1540 676 l5 -12 l5 12 M1760 648 l6 -14 l6 14 M1980 672 l5 -12 l5 12 M2230 650 l6 -14 l6 14 M2420 674 l5 -12 l5 12 M2700 652 l6 -14 l6 14 M2980 676 l5 -12 l5 12 M3300 648 l6 -14 l6 14 M3560 672 l5 -12 l5 12 M3900 650 l6 -14 l6 14 M4150 674 l5 -12 l5 12"></path>
+      </g>
+      <g fill="#e2ddd3">
+        <path d="M200 700 q14 -16 28 0 z M620 704 q18 -20 36 0 z M1020 698 q12 -14 24 0 z M1460 704 q18 -20 36 0 z M1900 700 q14 -16 28 0 z M2340 704 q18 -20 36 0 z"></path>
+      </g>
+      <path d="M2750 586 V500" stroke-width="2.5"></path>
+      <path d="M2750 502 L2798 516 L2750 530 Z" fill="#d8ff3e"></path>
+    </svg>
+    <template data-for="postsD" data-alias="q">
+      <div data-s="q.box">
+        <span class="post post-tall"></span>
+        <span data-s="q.sign">
+          <span data-t="q.n"></span>
+        </span>
+      </div>
+    </template>
+  </div>
+</div>
+
+<style>
+  .camp {
+    position: absolute;
+    top: -80px;
+    left: 0;
+    width: 1280px;
+    height: 853px;
+    object-fit: cover;
+  }
+
+  .sky,
+  .world {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+  }
+
+  .sky {
+    stroke-width: 2.5;
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .contents {
+    display: contents;
+  }
+
+  .stone {
+    display: block;
+    animation: ct-spin 0.4s linear infinite;
+  }
+
+  .night-sky,
+  .fireflies {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .night-sky,
+  :global(:root[data-theme='dark']) .fireflies {
+    display: block;
+  }
+
+  .night-sky {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .moon {
+    position: absolute;
+    top: 30px;
+    left: 860px;
+    filter: drop-shadow(0 0 14px rgb(244 239 207 / 0.45));
+  }
+
+  .star {
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: #f4efcf;
+    box-shadow: 0 0 6px rgb(244 239 207 / 0.7);
+    animation: ct-twinkle 3.2s ease-in-out infinite;
+  }
+
+  .fireflies {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .firefly {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #d8ff3e;
+    box-shadow: 0 0 10px 3px rgb(216 255 62 / 0.55);
+    animation:
+      ct-firefly 7s ease-in-out infinite,
+      ct-twinkle 2.4s ease-in-out infinite;
+  }
+
+  /* At night the fire lights the ground around it. */
+  :global(:root[data-theme='dark']) .fire-glow {
+    top: -70px;
+    left: -130px;
+    width: 340px;
+    height: 220px;
+    background: radial-gradient(closest-side, rgb(255 170 70 / 0.5), rgb(255 150 60 / 0.18) 60%, rgb(255 150 60 / 0));
+    mix-blend-mode: screen;
+  }
+
+  .fire-glow {
+    position: absolute;
+    top: 6px;
+    left: -30px;
+    width: 140px;
+    height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 196 80 / 0.55), rgb(255 196 80 / 0));
+    animation: ct-glow 1.3s ease-in-out infinite;
+  }
+
+  .flames {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+  }
+
+  .flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  .cairn {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+  }
+
+  .post {
+    position: absolute;
+    top: 30px;
+    left: 38px;
+    width: 4px;
+    height: 60px;
+    background: #7a6448;
+  }
+
+  .post-tall {
+    left: 14px;
+    height: 94px;
+  }
+
+  .post-logo {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+  }
+</style>

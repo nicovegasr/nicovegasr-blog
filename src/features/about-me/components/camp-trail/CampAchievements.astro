@@ -1,0 +1,222 @@
+---
+// The camp's achievements: a tab hanging from the top of the scene, its card and the notice
+// that pops up when one is unlocked. What is unlocked comes from the bindings (scene/achievements.ts).
+import type { AboutMeCopy } from '@/features/about-me/copy';
+import { ACHIEVEMENTS } from './scene/achievements';
+
+interface Props {
+  copy: AboutMeCopy['achievements'];
+}
+
+const { copy } = Astro.props;
+---
+
+<div class="trophies" data-s="trophyS">
+  <button
+    type="button"
+    class="tab"
+    aria-controls="camp-achievements"
+    data-a="aria-expanded:trophyExpanded"
+    data-on="click:trophies"
+  >
+    <span aria-hidden="true">🏆</span>
+    {copy.tab}
+    <span class="count" data-t="trophyCount"></span>
+  </button>
+  <div data-if="trophiesOpen" class="contents">
+    <section id="camp-achievements" class="card" aria-label={copy.tab}>
+      <ul class="list">
+        {ACHIEVEMENTS.map((id) => (
+          <li class="item">
+            <div data-if={`trophy.${id}.done`} class="contents">
+              <span class="icon" aria-hidden="true">
+                {copy.items[id].icon}
+              </span>
+              <span class="text">
+                <strong>{copy.items[id].name}</strong>
+                <span>{copy.items[id].done}</span>
+              </span>
+            </div>
+            <div data-if={`trophy.${id}.locked`} class="contents">
+              <span class="icon is-locked" aria-hidden="true">
+                🔒
+              </span>
+              <span class="text is-locked">
+                <strong>
+                  {copy.items[id].name} <span class="visually-hidden">· {copy.locked}</span>
+                </strong>
+                <span>{copy.items[id].hint}</span>
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</div>
+
+<div class="toast" role="status" data-s="toastS">
+  {ACHIEVEMENTS.map((id) => (
+    <div data-if={`toast.${id}`} class="contents">
+      <span class="toast-icon" aria-hidden="true">
+        {copy.items[id].icon}
+      </span>
+      <span class="toast-text">
+        <span class="toast-kicker">{copy.unlocked}</span>
+        <strong>{copy.items[id].name}</strong>
+      </span>
+    </div>
+  ))}
+</div>
+
+<style>
+  .contents {
+    display: contents;
+  }
+
+  .trophies {
+    position: absolute;
+    top: 0;
+    left: 72px;
+    z-index: 2;
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 16px 0;
+    border: 2px solid var(--camp-edge);
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+    background: var(--camp-card);
+    box-shadow: 4px 4px 0 var(--camp-accent);
+    color: var(--camp-ink);
+    font: 700 14px var(--font-family-mono);
+    cursor: pointer;
+  }
+
+  .tab[aria-expanded='true'] {
+    box-shadow: none;
+  }
+
+  .count {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--camp-accent);
+    color: var(--camp-on-accent);
+    font-size: 12px;
+  }
+
+  .card {
+    position: absolute;
+    top: 52px;
+    left: 0;
+    width: 360px;
+    padding: 14px 16px;
+    border: 2px solid var(--camp-edge);
+    border-radius: 14px;
+    background: var(--camp-card);
+    box-shadow: 6px 6px 0 var(--camp-accent);
+    color: var(--camp-ink);
+    animation: ct-cardIn 0.18s ease-out;
+  }
+
+  .list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--camp-edge);
+    border-radius: 10px;
+    background: var(--camp-accent);
+    font-size: 20px;
+  }
+
+  .icon.is-locked {
+    background: var(--camp-line);
+    font-size: 16px;
+  }
+
+  .text {
+    display: grid;
+    gap: 2px;
+    font: 500 14px/1.35 var(--font-family-body);
+  }
+
+  .text strong {
+    font: 700 16px var(--font-family-display);
+  }
+
+  .text.is-locked {
+    color: var(--camp-soft);
+  }
+
+  .toast {
+    position: absolute;
+    top: 22px;
+    left: 640px;
+    z-index: 3;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 18px 10px 12px;
+    border: 2px solid var(--camp-edge);
+    border-radius: 14px;
+    background: var(--camp-card);
+    box-shadow: 4px 4px 0 var(--camp-accent);
+    color: var(--camp-ink);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -24px);
+  }
+
+  .toast-icon {
+    font-size: 26px;
+  }
+
+  .toast-text {
+    display: grid;
+  }
+
+  .toast-kicker {
+    color: var(--camp-soft);
+    font: 500 12px var(--font-family-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .toast-text strong {
+    font: 700 18px var(--font-family-display);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tab:focus-visible {
+    outline: 3px solid var(--camp-ink);
+    outline-offset: 3px;
+  }
+</style>

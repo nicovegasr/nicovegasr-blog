@@ -17,7 +17,7 @@ src/
 ├── content.config.ts       # Astro collection loaders and Zod schemas
 ├── content/                # Localized Markdown and editorial assets
 ├── features/
-│   ├── about-me/           # Personal journey: Home page, model, repository, contributions, skill areas, and the scroll-driven mascot walkway
+│   ├── about-me/           # Home page: the scroll-driven camp trail, journey, contributions, skill areas and GitHub figures
 │   ├── labs/               # Every lab and their catalogue
 │   │   ├── catalogue/      # Labs index; each lab supplies its entry and preview
 │   │   ├── async-chaos-lab/ # Queues, retries and scaling; see its own README
@@ -27,7 +27,7 @@ src/
 ├── shared/
 │   ├── discovery/          # Author identity, schema.org JSON-LD and the llms.txt renderer
 │   ├── friend-blogs/       # Self-contained friends' blogs block: data, repository and its coverflow/ gallery
-│   ├── mascot/             # Sprite atlases shared by the labs and the home page
+│   ├── mascot/             # Sprite atlases shared by the labs and the pills
 │   └── reading-time/       # Calculation, tests, and UI used by posts and pills
 ├── i18n/                   # Locales, site-wide dictionary, and route builders
 ├── layouts/                # Site-wide shell, navigation, footer, and controls
@@ -54,7 +54,7 @@ Pages and components consume repositories instead of importing `astro:content` d
 
 `about-me` owns the personal journey, told as life chapters where work is a secondary credit, because it is the localized home page. The underlying content collection remains named `timeline`: content storage and feature ownership need not have identical directory names.
 
-`shared/` contains focused pieces used by more than one feature. Reading-time calculation and presentation belong together there because posts and pills both use them. The mascot sprite atlases live there too, because the labs and the home page both animate them. Shared code must not depend on feature modules. `shared/friend-blogs/` is the one shared block that reads its own content collection: it is a self-contained widget any page can drop in. Do not use this directory as a catch-all for code with unclear ownership. ESLint enforces the direction: `shared/` cannot import `@/features/`, and a feature cannot import another unless a door is declared in `FEATURE_DOORS` in `eslint.config.js` (there are none today). A second local rule (`boundaries/relative-imports-stay-inside`) makes any relative import that leaves its feature or shared piece fail, so every such import goes through the `@/` alias the first rule checks.
+`shared/` contains focused pieces used by more than one feature. Reading-time calculation and presentation belong together there because posts and pills both use them. The mascot sprite atlases live there too, because the labs and the pills both use them. Shared code must not depend on feature modules. `shared/friend-blogs/` is the one shared block that reads its own content collection: it is a self-contained widget any page can drop in. Do not use this directory as a catch-all for code with unclear ownership. ESLint enforces the direction: `shared/` cannot import `@/features/`, and a feature cannot import another unless a door is declared in `FEATURE_DOORS` in `eslint.config.js` (there are none today). A second local rule (`boundaries/relative-imports-stay-inside`) makes any relative import that leaves its feature or shared piece fail, so every such import goes through the `@/` alias the first rule checks.
 
 Feature-specific page composition stays in the feature. `PillNotebook.astro`, for example, composes the pills experience using the site-wide `BaseLayout.astro`; it is not part of the global shell.
 

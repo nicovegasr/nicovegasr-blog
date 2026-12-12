@@ -1,0 +1,193 @@
+---
+// The home page as a trail: the camp, what I bring, my journey, what I know and my last year on GitHub.
+// Where there is room and motion is welcome, the scroll walks a 1280 × 720 scene (CampStage);
+// elsewhere, and without JavaScript, the same content reads as a plain page (CampSummary).
+import type { AboutMeCopy } from '@/features/about-me/copy';
+import GitHubBoard from '@/features/about-me/github-activity/GitHubBoard.astro';
+import type { GitHubActivity } from '@/features/about-me/github-activity/github-activity';
+import CampStage from './CampStage.astro';
+import CampSummary from './CampSummary.astro';
+import type { TrailContent } from './trail-content';
+import './camp-trail-keyframes.css';
+
+interface Props {
+  copy: AboutMeCopy;
+  content: TrailContent;
+  github: GitHubActivity | undefined;
+}
+
+const { copy, content, github } = Astro.props;
+---
+
+<section
+  class="camp-trail"
+  data-camp-trail
+  data-github={github === undefined ? undefined : ''}
+  aria-label={copy.trailLabel}
+>
+  <div class="camp-sticky">
+    <div class="camp-stage" data-camp-stage>
+      <CampStage copy={copy} />
+      {github !== undefined && <GitHubBoard activity={github} copy={copy.github} variant="stage" />}
+    </div>
+  </div>
+  <script
+    is:inline
+    type="application/json"
+    data-trail-content
+    set:html={JSON.stringify(content).replaceAll('<', '\\u003c')}
+  />
+</section>
+
+<div class="camp-summary">
+  <CampSummary copy={copy} content={content} github={github} />
+</div>
+
+<script>
+  import './camp-trail';
+</script>
+
+<style>
+  /* Keep in sync with ROOMY in camp-trail.ts. */
+  .camp-trail {
+    display: none;
+  }
+
+  @media (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (prefers-reduced-motion: no-preference) {
+    :global(.js) .camp-trail {
+      position: relative;
+      display: block;
+      width: 100vw;
+      height: calc(100svh + 12000px);
+      margin-top: calc(var(--space-16) * -1);
+      margin-left: calc(50% - 50vw);
+    }
+
+    :global(.js) .camp-trail[data-github] {
+      height: calc(100svh + 13400px);
+    }
+
+    :global(.js) .camp-summary {
+      display: none;
+    }
+
+    /* 100vw includes the scrollbar: without this the page scrolls sideways. */
+    :global(html.js:has([data-camp-trail])) {
+      overflow-x: clip;
+    }
+  }
+
+  /* The scene's own palette. The dark theme turns the day into a moonlit night. */
+  .camp-sticky {
+    --camp-sky: #ffffff;
+    --camp-ink: #0a0a0a;
+    --camp-title: #0a0a0a;
+    --camp-soft: #555555;
+    --camp-soft-strong: #3d3d3a;
+    --camp-muted: #777777;
+    --camp-accent: #d8ff3e;
+    --camp-on-accent: #0a0a0a;
+    --camp-card: #ffffff;
+    --camp-edge: #0a0a0a;
+    --camp-button: #0a0a0a;
+    --camp-button-ink: #d8ff3e;
+    --camp-line: #e3e3dd;
+    --camp-stone: #e2ddd3;
+    --camp-sand: #f1efe8;
+    --camp-sign: #f3ead9;
+    --camp-board-empty: #efeee8;
+    --camp-smoke: #e4e1d8;
+    --camp-smoke-edge: #9a978d;
+    --camp-mist: #ffffff;
+    --camp-mist-edge: #f1f4ea;
+    --camp-cloud: #ffffff;
+    --camp-cloud-edge: #1d1d1b;
+    --camp-cloud-bg: #f6f4ee;
+    --camp-rain: rgb(40 60 80 / 0.38);
+    --camp-rain-shade: rgb(50 62 74 / 0.12);
+
+    position: sticky;
+    top: var(--camp-top, 0px);
+    height: calc(100svh - var(--camp-top, 0px));
+    overflow: hidden;
+    background: var(--camp-sky);
+  }
+
+  :global(:root[data-theme='dark']) .camp-sticky {
+    --camp-sky: #273150;
+    --camp-ink: #eef1f8;
+    --camp-title: #0a0a0a;
+    --camp-soft: #aeb6c9;
+    --camp-soft-strong: #c9cfdd;
+    --camp-muted: #8690a8;
+    --camp-card: #1a2238;
+    --camp-edge: #56617f;
+    --camp-button: #d8ff3e;
+    --camp-button-ink: #0a0a0a;
+    --camp-line: #414c6b;
+    --camp-stone: #39435f;
+    --camp-sand: #222b44;
+    --camp-sign: #3b4560;
+    --camp-board-empty: #2a3350;
+    --camp-smoke: #4f5a78;
+    --camp-smoke-edge: #2a3149;
+    --camp-mist: rgb(150 165 200 / 0.55);
+    --camp-mist-edge: rgb(120 135 175 / 0.35);
+    --camp-cloud: #35405e;
+    --camp-cloud-edge: #10162a;
+    --camp-cloud-bg: #222b45;
+    --camp-rain: rgb(190 205 235 / 0.35);
+    --camp-rain-shade: rgb(8 12 30 / 0.3);
+  }
+
+  /* Night: the drawn landscape goes under moonlight; fire, eyes, signs and text keep their own light. */
+  :global(:root[data-theme='dark'])
+    .camp-stage
+    :global(
+      :is(
+        img.camp,
+        svg.sky,
+        .post,
+        .tent-mask,
+        .tent-door,
+        .stone,
+        [data-s='mooseSprite'],
+        [data-s='wolfSprite'],
+        [data-s='b.wing'],
+        [data-s='leavesS']
+      )
+    ) {
+    filter: url('#ct-night');
+  }
+
+  :global(:root[data-theme='dark']) .camp-stage :global(:is(svg.world, svg.cairn)) {
+    filter: url('#ct-trail');
+  }
+
+  :global(:root[data-theme='dark']) .camp-stage :global(:is([data-s='sprite'], [data-s='sprite2'])) {
+    filter: url('#ct-moonlit');
+  }
+
+  .camp-stage {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: var(--camp-sky);
+    color: var(--camp-ink);
+    font-family: var(--font-family-body);
+    transform: translate(-50%, -50%);
+    transform-origin: 50% 50%;
+  }
+
+  .camp-stage :global(button) {
+    font: inherit;
+  }
+
+  .camp-stage :global(:focus-visible) {
+    outline: 3px solid var(--camp-ink);
+    outline-offset: 3px;
+  }
+</style>

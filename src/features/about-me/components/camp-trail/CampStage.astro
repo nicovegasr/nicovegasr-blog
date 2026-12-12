@@ -1,0 +1,409 @@
+---
+// The 1280 × 720 scene. Every data-* attribute is painted on each frame by camp-trail.ts (see binder.ts);
+// what never changes lives here, as markup and classes.
+import type { AboutMeCopy } from '@/features/about-me/copy';
+import SocialLinks from '@/layouts/SocialLinks.astro';
+import CampAchievements from './CampAchievements.astro';
+import CampScenery from './CampScenery.astro';
+import TrailPanel from './TrailPanel.astro';
+
+interface Props {
+  copy: AboutMeCopy;
+}
+
+const { copy } = Astro.props;
+---
+
+<div class="frame">
+  <!-- The night filters (dark theme): moonlight for the landscape, a softer one for the mascot. -->
+  <svg class="filters" aria-hidden="true" width="0" height="0">
+    <filter id="ct-night" color-interpolation-filters="sRGB">
+      <feColorMatrix
+        type="matrix"
+        values="0.11 0.015 0 0 0.03  0.01 0.13 0.015 0 0.04  0 0.04 0.2 0 0.07  0 0 0 1 0"
+      ></feColorMatrix>
+    </filter>
+    <!-- The trail keeps its saturated colours lit, so the walked line still glows. -->
+    <filter id="ct-trail" color-interpolation-filters="sRGB">
+      <feColorMatrix
+        type="matrix"
+        values="0.71 0.015 -0.6 0 0.03  0.01 0.73 -0.585 0 0.04  0 0.04 0.2 0 0.07  0 0 0 1 0"
+      ></feColorMatrix>
+    </filter>
+    <filter id="ct-moonlit" color-interpolation-filters="sRGB">
+      <feColorMatrix
+        type="matrix"
+        values="0.62 0.04 0 0 0.04  0.02 0.66 0.04 0 0.05  0 0.06 0.74 0 0.1  0 0 0 1 0"
+      ></feColorMatrix>
+    </filter>
+  </svg>
+  <CampScenery copy={copy}>
+    <div class="hero" data-s="heroText">
+      <h1 class="name">{copy.name}</h1>
+      <p class="role">{copy.role}</p>
+      <p class="intro">{copy.intro}</p>
+      <div class="hero-links">
+        <SocialLinks />
+      </div>
+    </div>
+    <img src="/nicolas-vegas.webp" alt={copy.portraitAlt} width="196" height="196" data-s="photo" />
+  </CampScenery>
+
+  <div data-if="explOn" class="contents">
+    <figure class="explainer" aria-hidden="true" data-s="cardS">
+      <p class="explainer-result">
+        <span data-t="cardStrong"></span>
+      </p>
+      <p class="explainer-caption">
+        <span data-t="cardCap"></span>
+      </p>
+      <div class="explainer-drawing">
+        <template data-for="cardItems" data-alias="b">
+          <span data-s="b.s">
+            <span data-t="b.t"></span>
+          </span>
+        </template>
+      </div>
+    </figure>
+  </div>
+
+  <div class="mascot-wrap" aria-hidden="true" data-s="mascot">
+    <span class="mascot-shadow"></span>
+    <div data-s="sprite"></div>
+    <div data-s="sprite2"></div>
+    <span class="emote" data-s="emoteS">
+      <span data-t="emote"></span>
+    </span>
+  </div>
+  <img class="tent-mask" src="/images/camp/tienda-mascara.webp" alt="" data-s="tentMaskS" />
+  <svg class="tent-door" aria-hidden="true" viewBox="0 0 1280 720" data-s="flapS">
+    <path fill="#b7a94e" stroke="#1d1d1b" stroke-width="2.4" stroke-linejoin="round" data-a="d:flapL"></path>
+    <path fill="#a99b43" stroke="#1d1d1b" stroke-width="2.4" stroke-linejoin="round" data-a="d:flapR"></path>
+  </svg>
+  <span class="zzz" aria-hidden="true" data-s="zzzS">
+    <span>z</span>
+    <span>z</span>
+  </span>
+  <template data-for="coins" data-alias="k">
+    <span aria-hidden="true" data-s="k"></span>
+  </template>
+
+  <TrailPanel copy={copy} />
+
+  <div class="map" aria-hidden="true" data-s="mapS">
+    <div class="map-line"></div>
+    <div class="map-fill" data-s="mapFill"></div>
+    <template data-for="stages" data-alias="s">
+      <span class="map-dot" data-s="s.dot"></span>
+      <span class="map-label" data-s="s.label">
+        <span data-t="s.name"></span>
+      </span>
+    </template>
+  </div>
+  <div data-if="misting" class="contents">
+    <div class="mist" aria-hidden="true">
+      <template data-for="mist" data-alias="b">
+        <span data-s="b"></span>
+      </template>
+    </div>
+  </div>
+  <template data-for="gusts" data-alias="g">
+    <span aria-hidden="true" data-s="g"></span>
+  </template>
+
+  <div data-if="rainVisible" class="contents">
+    <div class="rain-shade" aria-hidden="true"></div>
+    <div class="rain" aria-hidden="true"></div>
+  </div>
+  <div class="cue" data-s="cueS">
+    <span>{copy.scrollCue}</span>
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.6"
+      aria-hidden="true"
+    >
+      <path d="M12 4v15M6 13l6 6 6-6"></path>
+    </svg>
+  </div>
+  <CampAchievements copy={copy.achievements} />
+  <div data-if="cloudOn" class="contents">
+    <div class="clouds" aria-hidden="true">
+      <div data-s="cloudBg"></div>
+      <template data-for="clouds" data-alias="c">
+        <svg viewBox="0 0 400 240" data-s="c.s">
+          <path
+            d="M60 214 C4 214 2 136 58 128 C50 66 124 42 154 84 C168 22 258 16 272 78 C306 44 372 66 360 122 C404 128 404 214 350 214 Z"
+            stroke-width="3"
+            stroke-linejoin="round"
+            data-s="c.body"
+          ></path>
+          <path
+            fill="none"
+            stroke-width="2"
+            stroke-linecap="round"
+            opacity=".45"
+            data-a="d:c.shade"
+            data-s="c.edge"
+          ></path>
+        </svg>
+      </template>
+      <div data-s="flashS"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+  }
+
+  .contents {
+    display: contents;
+  }
+
+  .filters {
+    position: absolute;
+  }
+
+  .name {
+    margin: 0;
+    font-family: var(--font-family-display);
+    font-size: 86px;
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+
+  .role {
+    margin: 18px 0 0;
+    font-family: var(--font-family-display);
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .intro {
+    max-width: 500px;
+    margin: 10px 0 0;
+    color: var(--camp-soft-strong);
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  .hero-links {
+    margin-top: 14px;
+    margin-left: -10px;
+  }
+
+  .hero-links :global(a) {
+    color: var(--camp-ink);
+  }
+
+  .explainer {
+    position: absolute;
+    top: 100px;
+    left: 700px;
+    width: 520px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 18px 20px 20px;
+    border: 2px solid var(--camp-edge);
+    border-radius: 14px;
+    background: var(--camp-card);
+    box-shadow: 6px 6px 0 var(--camp-accent);
+  }
+
+  .explainer-result {
+    margin: 0;
+    font: 700 38px/1 var(--font-family-display);
+    letter-spacing: -0.03em;
+  }
+
+  .explainer-caption {
+    margin: 6px 0 0;
+    color: var(--camp-soft-strong);
+    font: 500 14px/1.4 var(--font-family-body);
+  }
+
+  .explainer-drawing {
+    position: relative;
+    height: 124px;
+    margin-top: 18px;
+  }
+
+  .mascot-shadow {
+    position: absolute;
+    bottom: 12px;
+    left: 30px;
+    width: 68px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgb(10 10 10 / 0.14);
+  }
+
+  .emote {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #ffffff;
+    font: 700 14px var(--font-family-mono);
+    white-space: nowrap;
+    transform-origin: 50% 100%;
+  }
+
+  .tent-mask {
+    position: absolute;
+    top: 515px;
+    left: 70px;
+    width: 240px;
+    height: 135px;
+    pointer-events: none;
+  }
+
+  .tent-door {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1280px;
+    height: 720px;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .zzz {
+    position: absolute;
+    top: 520px;
+    left: 236px;
+    color: var(--camp-ink);
+    font: 700 18px var(--font-family-mono);
+    pointer-events: none;
+  }
+
+  .zzz span {
+    display: inline-block;
+    animation: ct-zz 2.4s ease-in-out infinite;
+  }
+
+  .zzz span + span {
+    font-size: 13px;
+    animation-delay: 0.6s;
+  }
+
+  .map {
+    position: absolute;
+    top: 24px;
+    left: 640px;
+    width: 620px;
+    height: 60px;
+    border-radius: 4px;
+    background: var(--camp-sky);
+    box-shadow: 0 0 0 14px var(--camp-sky);
+  }
+
+  .map-line {
+    position: absolute;
+    top: 23px;
+    left: 0;
+    width: 600px;
+    height: 2px;
+    background: var(--camp-line);
+  }
+
+  .map-fill {
+    position: absolute;
+    top: 23px;
+    left: 0;
+    height: 2px;
+    background: var(--camp-ink);
+  }
+
+  .map-dot {
+    position: absolute;
+    top: 18px;
+    width: 12px;
+    height: 12px;
+    box-sizing: border-box;
+    border: 2px solid var(--camp-ink);
+    border-radius: 50%;
+  }
+
+  .map-label {
+    position: absolute;
+    top: 38px;
+    font: 500 11px var(--font-family-mono);
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .mist {
+    position: absolute;
+    top: -180px;
+    left: -320px;
+    width: 1920px;
+    height: 1080px;
+    pointer-events: none;
+  }
+
+  .rain-shade,
+  .rain {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .rain-shade {
+    inset: 0;
+    background: var(--camp-rain-shade);
+  }
+
+  .rain {
+    inset: -40px;
+    background-image: repeating-linear-gradient(
+      105deg,
+      transparent 0 22px,
+      var(--camp-rain) 22px 23.5px,
+      transparent 23.5px 61px
+    );
+    background-size: 120px 120px;
+    animation: ct-rain 0.5s linear infinite;
+  }
+
+  .cue {
+    position: absolute;
+    top: 664px;
+    left: 580px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    border: 2px solid var(--camp-edge);
+    border-radius: 999px;
+    background: var(--camp-card);
+    box-shadow: 4px 4px 0 var(--camp-accent);
+    font: 700 15px var(--font-family-mono);
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+
+  .cue svg {
+    animation: ct-cueBob 1.1s ease-in-out infinite;
+  }
+
+  .clouds {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+</style>

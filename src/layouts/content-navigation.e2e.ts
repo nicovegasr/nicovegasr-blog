@@ -27,7 +27,7 @@ test('the footer keeps its copyright and usable social links on one row', async 
 
 test('the home is the about page and content is one click away', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('[data-journey]')).toBeVisible();
+  await expect(page.locator('[data-camp-trail]')).toBeVisible();
 
   await page.locator('.site-header .primary a[href="/contenido/blog/"]').click();
 

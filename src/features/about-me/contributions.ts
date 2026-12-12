@@ -1,58 +1,75 @@
 import type { Locale } from '@/i18n/locale';
 
-export type ContributionPose = 'thinking' | 'fallen' | 'presenting' | 'welcoming';
-
+/** What I bring, in the order the trail walks it: a claim, its detail and what the mascot says on arrival. */
 export type Contribution = {
-  readonly pose: ContributionPose;
   readonly claim: string;
   readonly detail: string;
+  readonly exclamation: string;
 };
 
 const contributionsByLocale: Record<Locale, readonly Contribution[]> = {
   es: [
     {
-      pose: 'thinking',
-      claim: 'Análisis de problemas.',
-      detail: 'Estudio el impacto y las alternativas para plantear una solución de manera pragmática.',
-    },
-    {
-      pose: 'fallen',
-      claim: 'Sistemas resilientes.',
-      detail: 'Los fallos van a ocurrir. Los preveo y diseño para que el sistema los aguante.',
-    },
-    {
-      pose: 'presenting',
-      claim: 'Mantenibilidad.',
+      claim: 'Investigo hasta dar con la causa.',
       detail:
-        'Me preocupa que el sistema se pueda seguir cambiando dentro de dos años, sin añadir complejidad que aún no hace falta.',
+        'Formulo hipótesis, reproduzco el problema aislado y bajo por las capas del sistema hasta entenderlo. Primero entender, después cambiar.',
+      exclamation: '¿y si…?',
     },
     {
-      pose: 'welcoming',
-      claim: 'Trabajo en equipo.',
-      detail: 'El buen software se hace en equipo. Comparto lo que aprendo, también en píldoras y laboratorios.',
+      claim: 'Sistemas que aguantan.',
+      detail:
+        'Mejoro servicios que ya están en producción para que fallen menos y se recuperen solos, sin reescribirlos desde cero.',
+      exclamation: '¡pum!',
+    },
+    {
+      claim: 'Lo sencillo primero.',
+      detail:
+        'Entiendo qué necesita el negocio y construyo la solución completa, sin tecnología ni complejidad que no se justifiquen.',
+      exclamation: 'mira',
+    },
+    {
+      claim: 'Más allá del código.',
+      detail:
+        'Me ocupo de cómo se construye, se despliega y se vigila lo que hago, y automatizo lo repetitivo para que el sistema dé menos trabajo.',
+      exclamation: 'listo',
+    },
+    {
+      claim: 'Lo cuento.',
+      detail:
+        'Aviso de los riesgos, cuestiono decisiones y propongo alternativas. Y lo que aprendo lo comparto en artículos, píldoras y laboratorios.',
+      exclamation: '¡hola!',
     },
   ],
   en: [
     {
-      pose: 'thinking',
-      claim: 'Problem analysis.',
-      detail: 'I study the impact and the alternatives to propose a pragmatic solution.',
-    },
-    {
-      pose: 'fallen',
-      claim: 'Resilient systems.',
-      detail: 'Failures will happen. I anticipate them and design so the system withstands them.',
-    },
-    {
-      pose: 'presenting',
-      claim: 'Maintainability.',
+      claim: 'I dig until I find the cause.',
       detail:
-        'I care that the system can still be changed two years from now, without adding complexity it does not need yet.',
+        'I form hypotheses, reproduce the problem in isolation and work down through the layers of the system until I understand it. Understand first, change later.',
+      exclamation: 'what if…?',
     },
     {
-      pose: 'welcoming',
-      claim: 'Teamwork.',
-      detail: 'Good software is built by teams. I share what I learn, including through pills and labs.',
+      claim: 'Systems that hold up.',
+      detail:
+        'I improve services that are already in production so they fail less and recover on their own, without rewriting them from scratch.',
+      exclamation: 'boom!',
+    },
+    {
+      claim: 'Simple first.',
+      detail:
+        'I understand what the business needs and build the complete solution, without technology or complexity that is not justified.',
+      exclamation: 'look',
+    },
+    {
+      claim: 'Beyond the code.',
+      detail:
+        'I take care of how my work is built, deployed and monitored, and I automate the repetitive parts so the system needs less looking after.',
+      exclamation: 'done',
+    },
+    {
+      claim: 'I speak up.',
+      detail:
+        'I flag risks, question decisions and propose alternatives. And what I learn, I share in articles, pills and labs.',
+      exclamation: 'hi!',
     },
   ],
 };

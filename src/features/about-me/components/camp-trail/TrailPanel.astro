@@ -1,0 +1,246 @@
+---
+// The text on the left of the scene: where on the trail, what it says and, at the end, the contact card.
+import type { AboutMeCopy } from '@/features/about-me/copy';
+import { AUTHOR } from '@/shared/discovery/author';
+
+interface Props {
+  copy: AboutMeCopy;
+}
+
+const { copy } = Astro.props;
+---
+
+<div class="panel" data-s="panel">
+  <div class="panel-head">
+    <span class="section">
+      <span data-t="section"></span>
+    </span>
+    <span class="counter">
+      <span data-t="counter"></span>
+    </span>
+  </div>
+  <div data-if="showYear" class="contents">
+    <span class="year">
+      <span data-t="year"></span>
+    </span>
+  </div>
+  <h2 class="title" data-s="titleS">
+    <span class="mark" data-s="markS">
+      <span data-t="title"></span>
+    </span>
+  </h2>
+  <p class="detail" data-s="detailS">
+    <span data-t="detail"></span>
+  </p>
+  <div data-if="showTags" class="contents">
+    <ul class="tags">
+      <template data-for="tags" data-alias="t">
+        <li class="tag" data-s="t.s">
+          <span data-t="t.n"></span>
+        </li>
+      </template>
+    </ul>
+  </div>
+  <div data-if="showDoc" class="contents">
+    <a class="document" target="_blank" rel="noopener noreferrer" data-s="docS" data-a="href:docUrl">
+      <span data-t="docLabel"></span>
+    </a>
+  </div>
+  <div data-if="showOrg" class="contents">
+    <a class="organization" target="_blank" rel="noopener noreferrer" data-s="orgS" data-a="href:orgWeb">
+      <img alt="" width="28" height="28" data-a="src:orgLogo" />
+      <span data-t="orgName"></span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+  <div data-if="showHire" class="contents">
+    <div class="contact" data-s="hireS">
+      <div class="contact-text">
+        <span class="contact-kicker">{copy.contact.kicker}</span>
+        <span class="contact-line">{copy.contact.text}</span>
+      </div>
+      <a class="contact-action" href={`mailto:${AUTHOR.email}`}>
+        {copy.contact.action}
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14M13 6l6 6-6 6"></path>
+        </svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .contents {
+    display: contents;
+  }
+
+  .panel {
+    position: absolute;
+    top: 104px;
+    left: 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 460px;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .section {
+    font: 700 23px var(--font-family-display);
+  }
+
+  .counter {
+    color: var(--camp-soft);
+    font: 500 13px var(--font-family-mono);
+  }
+
+  .year {
+    color: transparent;
+    font: 700 92px/1 var(--font-family-display);
+    letter-spacing: -0.04em;
+    -webkit-text-stroke: 2px var(--camp-ink);
+  }
+
+  .title {
+    margin: 4px 0 0;
+    color: var(--camp-title);
+    font-family: var(--font-family-display);
+    font-weight: 700;
+    line-height: 1.24;
+    letter-spacing: -0.03em;
+  }
+
+  /* At night the title sits on the accent from the start: dark text never shows on the sky. */
+  :global(:root[data-theme='dark']) .mark:not(:has([data-t='title']:empty)) {
+    background-size: 100% 100% !important;
+  }
+
+  .mark {
+    margin-left: -6px;
+    padding: 0 6px;
+    background-image: linear-gradient(var(--camp-accent), var(--camp-accent));
+    background-repeat: no-repeat;
+    background-position: left center;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .detail {
+    margin: 6px 0 0;
+    color: var(--camp-soft);
+    font-size: 20px;
+    line-height: 1.42;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag {
+    padding: 5px 10px;
+    border: 1.5px solid var(--camp-edge);
+    border-radius: 999px;
+    color: var(--camp-ink);
+    font: 500 13px var(--font-family-mono);
+  }
+
+  .document {
+    align-self: flex-start;
+    color: var(--camp-ink);
+    font: 600 16px var(--font-family-body);
+    text-decoration: underline;
+    text-decoration-color: var(--camp-accent);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+  }
+
+  .organization {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 14px 0 8px;
+    border: 2px solid var(--camp-edge);
+    border-radius: 999px;
+    background: var(--camp-card);
+    color: var(--camp-ink);
+    font: 600 15px var(--font-family-body);
+    text-decoration: none;
+  }
+
+  .organization img {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    object-fit: contain;
+  }
+
+  .contact {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 22px;
+    padding: 20px 22px;
+    border: 2px solid var(--camp-edge);
+    border-radius: 14px;
+    background: var(--camp-card);
+    box-shadow: 6px 6px 0 var(--camp-accent);
+  }
+
+  .contact-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .contact-kicker {
+    color: var(--camp-soft);
+    font: 500 12px var(--font-family-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .contact-line {
+    font: 700 22px/1.2 var(--font-family-display);
+  }
+
+  .contact-action {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 999px;
+    background: var(--camp-button);
+    color: var(--camp-button-ink);
+    font: 700 14px var(--font-family-mono);
+    text-decoration: none;
+  }
+
+  .organization:focus-visible,
+  .document:focus-visible,
+  .contact-action:focus-visible {
+    outline: 3px solid var(--camp-ink);
+    outline-offset: 3px;
+  }
+</style>

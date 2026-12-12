@@ -42,6 +42,8 @@ const timeline = defineCollection({
     title: z.string().min(1),
     place: z.string().min(1),
     organization: z.string().min(1).optional(),
+    organizationUrl: z.string().url().optional(),
+    organizationLogo: z.string().startsWith('/').optional(),
     role: z.string().min(1).optional(),
     sector: z.string().optional(),
     startDate: z.coerce.date(),

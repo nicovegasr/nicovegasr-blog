@@ -2,6 +2,8 @@
 title: "Me moví a la banca para especializarme en procesamiento intensivo de datos."
 place: "Madrid, en remoto"
 organization: "Inetum"
+organizationUrl: "https://www.inetum.com/"
+organizationLogo: "/images/camp/logo-inetum.webp"
 role: "Ingeniero de Software"
 sector: "Banca central"
 startDate: 2024-08-01

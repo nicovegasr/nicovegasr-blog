@@ -1,0 +1,296 @@
+---
+// My last year on GitHub. On the trail it lives inside the 1280 × 720 scene, which places it and
+// reveals it (--reveal, from 0 to 1); on the plain page it is an ordinary card.
+import type { AboutMeCopy } from '@/features/about-me/copy';
+import { contributionLevel, type GitHubActivity } from './github-activity';
+
+interface Props {
+  activity: GitHubActivity;
+  copy: AboutMeCopy['github'];
+  variant: 'stage' | 'page';
+}
+
+const { activity, copy, variant } = Astro.props;
+const number = new Intl.NumberFormat(copy.numberLocale, { useGrouping: 'always' });
+const busiestDay = Math.max(0, ...activity.weeks.flat().map((day) => day.count));
+const tiles = [
+  { value: number.format(activity.commits), label: copy.commits },
+  { value: number.format(activity.pullRequests), label: copy.pullRequests },
+  { value: number.format(activity.reviews), label: copy.reviews },
+  { value: copy.days(number.format(activity.longestStreak)), label: copy.longestStreak },
+];
+const percent = (share: number) => `${Math.round(share * 100)} %`;
+const total = number.format(activity.totalContributions);
+
+/** Weeks the calendar keeps on a phone. */
+const RECENT_WEEKS = 26;
+---
+
+<figure
+  class:list={['board', `is-${variant}`]}
+  data-s={variant === 'stage' ? 'ghBoardS' : undefined}
+  aria-label={copy.summary(total)}
+>
+  <header class="head">
+    <p class="total">
+      <strong>{total}</strong>
+      <span>{copy.contributions}</span>
+    </p>
+    <a class="profile" href="https://github.com/nicovegasr" target="_blank" rel="noopener noreferrer">
+      github.com/nicovegasr <span aria-hidden="true">↗</span>
+    </a>
+  </header>
+
+  <div
+    class="calendar"
+    aria-hidden="true"
+    style={`--weeks: ${activity.weeks.length}; --recent-weeks: ${Math.min(activity.weeks.length, RECENT_WEEKS)}`}
+  >
+    {activity.weeks.map((week, column) => (
+      <div
+        class:list={['week', { older: column < activity.weeks.length - RECENT_WEEKS }]}
+        style={`--column: ${column}`}
+      >
+        {week.map((day) => (
+          <span class={`day level-${contributionLevel(day.count, busiestDay)}`} />
+        ))}
+      </div>
+    ))}
+  </div>
+
+  <dl class="tiles">
+    {tiles.map((tile) => (
+      <div class="tile">
+        <dt>{tile.label}</dt>
+        <dd>{tile.value}</dd>
+      </div>
+    ))}
+  </dl>
+
+  {activity.languages.length > 0 && (
+    <div class="languages">
+      <div class="bar" aria-hidden="true">
+        {activity.languages.map((language) => (
+          <span style={`flex: ${Math.round(language.share * 1000)} 1 0; background: ${language.color}`} />
+        ))}
+      </div>
+      <ul>
+        {activity.languages.map((language) => (
+          <li>
+            <i style={`background: ${language.color}`} />
+            {language.name} <span>{percent(language.share)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+</figure>
+
+<style>
+  /* On the trail the board belongs to the light illustration; on the page it follows the theme. */
+  .board {
+    --reveal: 1;
+    --board-paper: #ffffff;
+    --board-ink: #0a0a0a;
+    --board-soft: #555555;
+    --board-empty: #efeee8;
+    --board-shadow: #d8ff3e;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 20px 22px 18px;
+    border: 2px solid var(--board-edge, var(--board-ink));
+    border-radius: 14px;
+    background: var(--board-paper);
+    box-shadow: 6px 6px 0 var(--board-shadow);
+    color: var(--board-ink);
+    font-family: var(--font-family-body);
+  }
+
+  .is-page {
+    --board-paper: var(--color-raised-surface);
+    --board-ink: var(--color-ink);
+    --board-soft: var(--color-text-soft);
+    --board-empty: var(--color-rule);
+    --board-shadow: var(--color-accent);
+    border-color: var(--color-raised-edge);
+  }
+
+  /* On the trail it takes the scene's palette, so it turns to night with it. */
+  .is-stage {
+    --board-paper: var(--camp-card);
+    --board-ink: var(--camp-ink);
+    --board-edge: var(--camp-edge);
+    --board-soft: var(--camp-soft);
+    --board-empty: var(--camp-board-empty);
+    --reveal: 0;
+    position: absolute;
+    top: 96px;
+    left: 0;
+    display: none;
+    width: 660px;
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+
+  .total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin: 0;
+  }
+
+  .total strong {
+    font: 700 38px/1 var(--font-family-display);
+    letter-spacing: -0.03em;
+  }
+
+  .total span {
+    color: var(--board-soft);
+    font-size: 14px;
+  }
+
+  .profile {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--board-ink);
+    font: 600 12px var(--font-family-mono);
+    text-decoration: underline;
+    text-decoration-color: #d8ff3e;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+  }
+
+  .is-stage .profile {
+    min-height: 0;
+  }
+
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+    gap: 2.4px;
+    margin-top: 16px;
+  }
+
+  .week {
+    display: grid;
+    gap: 2.4px;
+    align-content: start;
+    /* Weeks appear from left to right as the scene moves on. */
+    opacity: clamp(0, calc(var(--reveal) * 64 - var(--column)), 1);
+  }
+
+  .day {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: var(--board-empty);
+  }
+
+  .level-1 {
+    background: #ecf9a8;
+  }
+
+  .level-2 {
+    background: #d8ff3e;
+  }
+
+  .level-3 {
+    background: #8fae1f;
+  }
+
+  .level-4 {
+    background: var(--board-ink);
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 0 0;
+  }
+
+  .tile {
+    padding: 8px 10px;
+    border: 1.5px solid var(--board-ink);
+    border-radius: 8px;
+  }
+
+  .tile dt {
+    color: var(--board-soft);
+    font: 500 10.5px var(--font-family-mono);
+  }
+
+  .tile dd {
+    margin: 2px 0 0;
+    font: 700 22px/1.1 var(--font-family-display);
+  }
+
+  .languages {
+    margin-top: 14px;
+  }
+
+  .bar {
+    display: flex;
+    overflow: hidden;
+    height: 8px;
+    border: 1.5px solid var(--board-ink);
+    border-radius: 999px;
+  }
+
+  .languages ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font: 500 11.5px var(--font-family-mono);
+  }
+
+  .languages li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .languages li span {
+    color: var(--board-soft);
+  }
+
+  .languages i {
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--board-ink);
+    border-radius: 50%;
+  }
+
+  @media (max-width: 36rem) {
+    .is-page {
+      padding: 16px 16px 14px;
+    }
+
+    .is-page .total strong {
+      font-size: 32px;
+    }
+
+    .is-page .tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* A whole year would shrink each day to a dot; half of it still reads. */
+    .is-page .calendar {
+      grid-template-columns: repeat(var(--recent-weeks), minmax(0, 1fr));
+    }
+
+    .is-page .older {
+      display: none;
+    }
+  }
+</style>

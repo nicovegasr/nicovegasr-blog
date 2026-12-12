@@ -6,6 +6,8 @@ export type TimelineEntry = {
   readonly title: string;
   readonly place: string;
   readonly organization: string | undefined;
+  readonly organizationUrl: string | undefined;
+  readonly organizationLogo: string | undefined;
   readonly role: string | undefined;
   readonly sector: string | undefined;
   readonly startDate: Date;

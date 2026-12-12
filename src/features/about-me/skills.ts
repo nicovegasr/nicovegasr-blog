@@ -1,103 +1,115 @@
 import type { Locale } from '@/i18n/locale';
 
+/** Each area has its own costume for the mascot and its own little diagram on the trail. */
+export type SkillAreaId = 'backend' | 'infrastructure' | 'observability' | 'databases' | 'ai' | 'frontend';
+
 export type SkillArea = {
+  readonly id: SkillAreaId;
   readonly title: string;
   readonly summary: string;
   readonly technologies: readonly string[];
+  /** A last, highlighted tag with a wink. */
   readonly asideTag?: string;
-  readonly pose: string;
-  readonly metric?: 'batch-processing' | 'load-waterfall' | 'page-lookup' | 'rolling-deployment' | 'agent-review';
 };
 
-const technologies = {
+const technologies: Record<SkillAreaId, readonly string[]> = {
+  backend: ['Java', 'Spring', 'Spring Batch', 'Python', 'Node', '.NET', 'C++', 'RabbitMQ'],
+  infrastructure: ['Docker', 'Kubernetes', 'OpenShift', 'ArgoCD', 'GitHub Actions', 'Jenkins', 'AWS'],
+  observability: ['OpenTelemetry', 'Graylog', 'GELF'],
+  databases: ['PostgreSQL', 'Oracle', 'MongoDB', 'S3'],
+  ai: ['Claude Code', 'Codex', 'Copilot'],
   frontend: ['TypeScript', 'React', 'React Native', 'Redux', 'TanStack Query'],
-  databases: ['PostgreSQL', 'Oracle', 'MongoDB', 'S3', 'Object storage'],
-  infrastructure: ['Kubernetes', 'OpenShift', 'ArgoCD', 'Docker', 'GitHub Actions', 'Jenkins', 'AWS', 'Graylog'],
-  artificialIntelligence: ['Claude Code', 'Codex', 'Copilot', 'Agentes', 'Skills'],
 };
 
 const skillAreasByLocale: Record<Locale, readonly SkillArea[]> = {
   es: [
     {
+      id: 'backend',
       title: 'Backend',
-      metric: 'batch-processing',
       summary:
-        'Más allá del CRUD: alta concurrencia, sistemas asíncronos, procesamiento de datos con jobs programados, autenticación y autorización, con gestión de fallos desde el diseño.',
-      technologies: ['Java', 'Spring', 'Spring Batch', 'Python', 'Node', '.NET', 'C++', 'RabbitMQ'],
-      pose: 'standing',
+        'Sistemas distribuidos y microservicios, procesamiento asíncrono y por lotes, integraciones entre sistemas y resiliencia con circuit breakers. Con tests para poder seguir cambiándolo.',
+      technologies: technologies.backend,
     },
     {
-      title: 'Frontend',
-      metric: 'load-waterfall',
+      id: 'infrastructure',
+      title: 'Infraestructura',
       summary:
-        'Construyo interfaces de principio a fin: manejo del estado, caché de peticiones, rutas protegidas y paginación.',
-      technologies: technologies.frontend,
-      asideTag: 'UX/UI… ya se me complica',
-      pose: 'presenting',
+        'Cómo llega el código a producción: contenedores, imágenes que adapto en el CI/CD, configuración y despliegues en Kubernetes y OpenShift, y diagnóstico en el entorno donde corre.',
+      technologies: technologies.infrastructure,
     },
     {
+      id: 'observability',
+      title: 'Observabilidad',
+      summary:
+        'Instrumentación con OpenTelemetry, métricas y logging estructurado. Sigo una incidencia por logs y métricas hasta encontrar la causa.',
+      technologies: [...technologies.observability, 'Logging estructurado', 'Métricas'],
+    },
+    {
+      id: 'databases',
       title: 'Bases de datos',
-      metric: 'page-lookup',
       summary:
         'Diseño para el volumen cuando el problema lo requiere: índices, particionado e integridad referencial dentro de cada base de datos.',
-      technologies: technologies.databases,
-      pose: 'thinking',
+      technologies: [...technologies.databases, 'Object storage'],
     },
     {
-      title: 'Infraestructura',
-      metric: 'rolling-deployment',
-      summary:
-        'Entiendo cómo llega mi código a producción: pipelines, imágenes, despliegues en Kubernetes y AWS, y diagnóstico de fallos.',
-      technologies: technologies.infrastructure,
-      pose: 'standing',
-    },
-    {
+      id: 'ai',
       title: 'IA',
-      metric: 'agent-review',
-      summary: 'La IA forma parte de mi forma de desarrollar: asistentes de código, skills y agentes especializados.',
-      technologies: technologies.artificialIntelligence,
-      pose: 'welcoming',
+      summary:
+        'Trabajo con agentes como con un equipo: fijo criterios de arquitectura y restricciones, delego, reviso lo que entregan y documento las decisiones.',
+      technologies: [...technologies.ai, 'Agentes', 'Skills'],
+    },
+    {
+      id: 'frontend',
+      title: 'Frontend',
+      summary:
+        'Como complemento: construyo interfaces completas, con manejo del estado, caché de peticiones, rutas protegidas y paginación.',
+      technologies: technologies.frontend,
+      asideTag: 'UX/UI… ya se me complica',
     },
   ],
   en: [
     {
+      id: 'backend',
       title: 'Backend',
-      metric: 'batch-processing',
       summary:
-        'Beyond CRUD: high concurrency, asynchronous systems, data processing with scheduled jobs, authentication and authorization, with failure handling designed in.',
-      technologies: ['Java', 'Spring', 'Spring Batch', 'Python', 'Node', '.NET', 'C++', 'RabbitMQ'],
-      pose: 'standing',
+        'Distributed systems and microservices, asynchronous and batch processing, integrations between systems and resilience with circuit breakers. With tests, so it can keep changing.',
+      technologies: technologies.backend,
     },
     {
-      title: 'Frontend',
-      metric: 'load-waterfall',
-      summary: 'I build interfaces end to end: state management, request caching, protected routes and pagination.',
-      technologies: technologies.frontend,
-      asideTag: "UX/UI… that's where it gets hard",
-      pose: 'presenting',
+      id: 'infrastructure',
+      title: 'Infrastructure',
+      summary:
+        'How code reaches production: containers, images I adapt in CI/CD, configuration and deployments on Kubernetes and OpenShift, and diagnosis where it runs.',
+      technologies: technologies.infrastructure,
     },
     {
+      id: 'observability',
+      title: 'Observability',
+      summary:
+        'Instrumentation with OpenTelemetry, metrics and structured logging. I follow an incident through logs and metrics until I find the cause.',
+      technologies: [...technologies.observability, 'Structured logging', 'Metrics'],
+    },
+    {
+      id: 'databases',
       title: 'Databases',
-      metric: 'page-lookup',
       summary:
         'I design for volume when the problem calls for it: indexes, partitioning and referential integrity within each database.',
-      technologies: technologies.databases,
-      pose: 'thinking',
+      technologies: [...technologies.databases, 'Object storage'],
     },
     {
-      title: 'Infrastructure',
-      metric: 'rolling-deployment',
-      summary:
-        'I understand how my code reaches production: pipelines, images, deployments on Kubernetes and AWS, and failure diagnosis.',
-      technologies: technologies.infrastructure,
-      pose: 'standing',
-    },
-    {
+      id: 'ai',
       title: 'AI',
-      metric: 'agent-review',
-      summary: 'AI is part of how I develop: coding assistants, skills and specialized agents.',
-      technologies: technologies.artificialIntelligence,
-      pose: 'welcoming',
+      summary:
+        'I work with agents as I would with a team: I set architecture criteria and constraints, delegate, review what they deliver and document the decisions.',
+      technologies: [...technologies.ai, 'Agents', 'Skills'],
+    },
+    {
+      id: 'frontend',
+      title: 'Frontend',
+      summary:
+        'As a complement: I build complete interfaces, with state management, request caching, protected routes and pagination.',
+      technologies: technologies.frontend,
+      asideTag: "UX/UI… that's where it gets hard",
     },
   ],
 };

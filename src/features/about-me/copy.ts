@@ -1,106 +1,185 @@
 import { defineCopy } from '@/i18n/copy';
+
 const es = {
-  metaDescription: 'Nicolás Vegas, ingeniero informático: lo que conozco y mi trayectoria.',
+  metaDescription: 'Nicolás Vegas, ingeniero de software: lo que aporto, mi trayectoria y lo que conozco.',
+  trailLabel: 'Nicolás Vegas: recorrido por lo que aporto, mi trayectoria y lo que conozco',
+  name: 'Nicolás Vegas',
+  role: 'Ingeniero de software · Backend, arquitectura e infraestructura',
+  intro:
+    'Investigo problemas complejos, hago más fiables los sistemas que ya están en producción y automatizo lo que se repite.',
   portraitAlt: 'Foto de Nicolás Vegas',
-  heroStatement: 'Nicolás Vegas',
-  heroRole: 'Ingeniero de software · Sistemas de alto volumen · Desarrollo con IA',
-  heroIntro: 'Me gusta entender cómo funcionan las cosas por dentro y resolver los problemas con pragmatismo.',
-  projectsLink: 'Ver proyectos',
+  campAlt:
+    'Campamento de montaña por la mañana: hoguera, tendedero, mochila, lago y un sendero que baja hacia el bosque',
+  scrollCue: 'Desliza para empezar',
+  throwStone: 'Tirar una piedra al arbusto',
+  stokeFire: 'Avivar el fuego',
+  achievements: {
+    tab: 'Logros',
+    unlocked: '¡Logro desbloqueado!',
+    locked: 'Sin desbloquear',
+    items: {
+      heat: {
+        icon: '🔥',
+        name: 'Qué calor',
+        done: 'Avivaste el fuego hasta que se puso a llover.',
+        hint: 'Ese fuego da para más.',
+      },
+      watcher: {
+        icon: '👀',
+        name: 'Observador',
+        done: 'Viste los ojos del arbusto y despertaste al lobo.',
+        hint: 'Algo te mira desde los arbustos.',
+      },
+    },
+  },
+  greetings: { morning: '¡buenos días!', afternoon: '¡buenas tardes!', night: '¡buenas noches!' },
+  stages: ['Bajada', 'Lago', 'Escalera', 'Páramo', 'Llegada'],
   contributionsTitle: 'Lo que aporto',
-  skillsTitle: 'Lo que conozco',
   timelineTitle: 'Trayectoria',
+  skillsTitle: 'Lo que conozco',
+  arrival: 'Llegada.',
   present: 'Actualidad',
-  organizationWebsite: 'Visitar la web de',
-  agentReview: {
-    guardrails: 'Guardarraíles',
-    inEveryAgentS: 'en la memoria de cada agente, no solo en un repositorio',
-    myRules: 'Mis reglas',
-    myReview: 'Mi revisión',
-    illustrativeDiagramClaudeCode:
-      'Esquema ilustrativo: Claude Code y Codex parten de mis reglas, trabajan a la vez y su trabajo termina en mi revisión.',
+  organizationWebsite: 'Web de',
+  contact: {
+    kicker: '¿Hablamos?',
+    text: 'Si tienes un proyecto entre manos, cuéntamelo.',
+    action: 'Escríbeme',
   },
-  loadWaterfall: {
-    firstVisit: 'Primera visita',
-    secondVisit: 'Segunda visita',
-    thirdVisit: 'Tercera visita',
-    to: 'a',
-    lessWaitingForPages: 'menos espera al cargar',
-    illustrativeDiagramFirstVisit:
-      'Esquema ilustrativo: la primera visita a una pantalla espera a que se resuelvan sus peticiones; las siguientes reutilizan las respuestas guardadas y tardan menos.',
+  github: {
+    section: 'En GitHub',
+    title: 'Mi último año, en commits.',
+    numberLocale: 'es-ES',
+    contributions: 'contribuciones el último año',
+    commits: 'commits',
+    pullRequests: 'pull requests',
+    reviews: 'revisiones',
+    longestStreak: 'racha más larga',
+    days: (count: string) => `${count} días`,
+    summary: (count: string) => `${count} contribuciones en GitHub el último año`,
   },
-  pageLookup: {
-    to: 'a',
-    postgresqlPagesReadTo: 'páginas de PostgreSQL leídas para encontrar 1 fila entre 10 millones',
-    index: 'Índice',
-    tablePages: 'Páginas de la tabla',
-    noIndex: 'Sin índice',
-    withIndex: 'Con índice',
-    withoutIndexQueryReads:
-      'Sin índice, la consulta lee todas las páginas de la tabla. Con índice, recorre tres niveles del índice hasta la página donde está la fila, lee esa página y toma la fila dentro de ella.',
-  },
-  batchMetric: {
-    recordsIn5Minutes: 'registros en 5 minutos',
-    batchesOf: 'Lotes de',
-    fileReadingAndSelective:
-      'Lectura de archivo y escritura selectiva, en lotes de 1.000 registros. La trama ilustra el procesamiento por lotes.',
-  },
-  rollingDeployment: {
-    whenDeployingNewVersion: 'al desplegar una nueva versión',
-    twoReplicaDeploymentMoves:
-      'Un Deployment de dos réplicas pasa de la versión 1 a la 2: cada pod nuevo arranca y, solo cuando está sano, se elimina uno antiguo.',
+  explainers: {
+    backend: { result: '1.000.000', caption: 'registros en 5 minutos', batches: 'Lotes de 1.000 ↓' },
+    infrastructure: {
+      result: '0 downtime',
+      caption: 'al desplegar una nueva versión',
+      starting: 'arrancando',
+      leaving: 'saliendo',
+    },
+    observability: {
+      result: 'Causa raíz',
+      caption: 'aislando campo a campo un log que no llegaba',
+      conflict: '↑ campo en conflicto',
+    },
+    databases: {
+      result: '+100K → 4',
+      caption: 'páginas de PostgreSQL leídas para encontrar 1 fila entre 10 millones',
+      withoutIndex: 'Sin índice',
+      withIndex: 'Con índice',
+      andSoOn: '…y así +100K páginas',
+    },
+    ai: {
+      result: 'Guardarraíles',
+      caption: 'en la memoria de cada agente, no solo en un repositorio',
+      myRules: 'Mis reglas',
+      myReview: 'Mi revisión',
+    },
+    frontend: {
+      result: '≈10 s → ≈2 s',
+      caption: 'menos espera al cargar',
+      visits: ['Primera visita', 'Segunda visita', 'Tercera visita'],
+    },
   },
 };
 
-const en = {
-  metaDescription: 'Nicolás Vegas, software engineer: what I know and my journey.',
+const en: typeof es = {
+  metaDescription: 'Nicolás Vegas, software engineer: what I bring, my journey and what I know.',
+  trailLabel: 'Nicolás Vegas: a trail through what I bring, my journey and what I know',
+  name: 'Nicolás Vegas',
+  role: 'Software engineer · Backend, architecture and infrastructure',
+  intro: 'I investigate complex problems, make systems already in production more reliable and automate what repeats.',
   portraitAlt: 'Photo of Nicolás Vegas',
-  heroStatement: 'Nicolás Vegas',
-  heroRole: 'Software engineer · High-volume systems · AI-assisted development',
-  heroIntro: 'I like understanding how things work under the hood and solving problems pragmatically.',
-  projectsLink: 'View projects',
+  campAlt: 'Mountain camp in the morning: campfire, clothesline, backpack, lake and a trail going down into the forest',
+  scrollCue: 'Scroll to start',
+  throwStone: 'Throw a stone at the bush',
+  stokeFire: 'Stoke the fire',
+  achievements: {
+    tab: 'Achievements',
+    unlocked: 'Achievement unlocked!',
+    locked: 'Locked',
+    items: {
+      heat: {
+        icon: '🔥',
+        name: 'So hot',
+        done: 'You stoked the fire until it started to rain.',
+        hint: 'That fire can take more.',
+      },
+      watcher: {
+        icon: '👀',
+        name: 'Observant',
+        done: 'You spotted the eyes in the bush and woke the wolf.',
+        hint: 'Something is watching from the bushes.',
+      },
+    },
+  },
+  greetings: { morning: 'good morning!', afternoon: 'good afternoon!', night: 'good evening!' },
+  stages: ['Descent', 'Lake', 'Staircase', 'Moor', 'Arrival'],
   contributionsTitle: 'What I bring',
-  skillsTitle: 'What I know',
   timelineTitle: 'Journey',
+  skillsTitle: 'What I know',
+  arrival: 'Arrival.',
   present: 'Present',
-  organizationWebsite: 'Visit the website of',
-  agentReview: {
-    guardrails: 'Guardrails',
-    inEveryAgentS: "in every agent's memory, not just in one repository",
-    myRules: 'My rules',
-    myReview: 'My review',
-    illustrativeDiagramClaudeCode:
-      'Illustrative diagram: Claude Code and Codex start from my rules, work at the same time and their work ends in my review.',
+  organizationWebsite: 'Website of',
+  contact: {
+    kicker: 'Shall we talk?',
+    text: 'If you have a project in hand, tell me about it.',
+    action: 'Write to me',
   },
-  loadWaterfall: {
-    firstVisit: 'First visit',
-    secondVisit: 'Second visit',
-    thirdVisit: 'Third visit',
-    to: 'to',
-    lessWaitingForPages: 'less waiting for pages to load',
-    illustrativeDiagramFirstVisit:
-      'Illustrative diagram: the first visit to a screen waits for its requests; later visits reuse the saved responses and take less time.',
+  github: {
+    section: 'On GitHub',
+    title: 'My last year, in commits.',
+    numberLocale: 'en-US',
+    contributions: 'contributions in the last year',
+    commits: 'commits',
+    pullRequests: 'pull requests',
+    reviews: 'reviews',
+    longestStreak: 'longest streak',
+    days: (count: string) => `${count} days`,
+    summary: (count: string) => `${count} contributions on GitHub in the last year`,
   },
-  pageLookup: {
-    to: 'to',
-    postgresqlPagesReadTo: 'PostgreSQL pages read to find 1 row among 10 million',
-    index: 'Index',
-    tablePages: 'Table pages',
-    noIndex: 'No index',
-    withIndex: 'With index',
-    withoutIndexQueryReads:
-      'Without an index, the query reads every table page. With one, it walks three index levels to the page that holds the row, reads that page and takes the row from it.',
-  },
-  batchMetric: {
-    recordsIn5Minutes: 'records in 5 minutes',
-    batchesOf: 'Batches of',
-    fileReadingAndSelective:
-      'File reading and selective writes, in batches of 1,000 records. The pattern illustrates batch processing.',
-  },
-  rollingDeployment: {
-    whenDeployingNewVersion: 'when deploying a new version',
-    twoReplicaDeploymentMoves:
-      'A two-replica Deployment moves from version 1 to version 2: each new pod starts and, only once it is healthy, an old one is removed.',
+  explainers: {
+    backend: { result: '1,000,000', caption: 'records in 5 minutes', batches: 'Batches of 1,000 ↓' },
+    infrastructure: {
+      result: '0 downtime',
+      caption: 'when deploying a new version',
+      starting: 'starting',
+      leaving: 'leaving',
+    },
+    observability: {
+      result: 'Root cause',
+      caption: 'isolating, field by field, a log that never arrived',
+      conflict: '↑ conflicting field',
+    },
+    databases: {
+      result: '100K+ → 4',
+      caption: 'PostgreSQL pages read to find 1 row among 10 million',
+      withoutIndex: 'No index',
+      withIndex: 'With index',
+      andSoOn: '…and so on, 100K+ pages',
+    },
+    ai: {
+      result: 'Guardrails',
+      caption: "in every agent's memory, not just in a repository",
+      myRules: 'My rules',
+      myReview: 'My review',
+    },
+    frontend: {
+      result: '≈10 s → ≈2 s',
+      caption: 'less waiting to load',
+      visits: ['First visit', 'Second visit', 'Third visit'],
+    },
   },
 };
 
 export const aboutMeCopy = defineCopy({ es, en });
+
+export type AboutMeCopy = typeof es;
