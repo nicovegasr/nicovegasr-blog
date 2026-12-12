@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "astro check && tsc --noEmit",
-    "lint": "prettier --check . && eslint . && node scripts/check-css-file-length.mjs",
+    "lint": "prettier --check . && eslint . && node scripts/check-file-length.mjs",
     "format": "prettier --write .",
     "architecture": "node scripts/architecture/generate.mjs",
     "test": "vitest",
