@@ -4,6 +4,7 @@
 import type { AboutMeCopy } from '@/features/about-me/copy';
 import type { Locale } from '@/i18n/locale';
 import SocialLinks from '@/layouts/SocialLinks.astro';
+import ProjectLinks from './ProjectLinks.astro';
 import CampAchievements from './CampAchievements.astro';
 import CampScenery from './CampScenery.astro';
 import TrailPanel from './TrailPanel.astro';
@@ -49,6 +50,9 @@ const { locale, copy } = Astro.props;
       </div>
     </div>
     <img src="/nicolas-vegas.webp" alt={copy.portraitAlt} width="196" height="196" data-s="photo" />
+    <div class="photo-links" data-s="projectsS">
+      <ProjectLinks locale={locale} label={copy.projectsLink} />
+    </div>
   </CampScenery>
 
   <div data-if="explOn" class="contents">
@@ -203,6 +207,17 @@ const { locale, copy } = Astro.props;
   .hero-links {
     margin-top: 14px;
     margin-left: -10px;
+  }
+
+  /* Under the portrait: my GitHub projects and the blog's stars, centred. */
+  .photo-links :global(.projects) {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .photo-links :global(.repo-star) {
+    margin-top: 0;
   }
 
   .hero-links :global(a) {

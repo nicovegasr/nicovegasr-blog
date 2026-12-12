@@ -140,6 +140,7 @@ export const campScene = (state: TrailState, greeting: string): { bindings: Bind
       photo:
         'position:absolute;left:1000px;top:84px;width:196px;height:196px;border-radius:50%;object-fit:cover;' +
         `border:3px solid #0a0a0a;opacity:${fixed(1 - leaving, 3)};transform:translateY(${px(-60 * leaving)})`,
+      projectsS: `position:absolute;left:958px;top:288px;width:280px;opacity:${fixed(1 - leaving, 3)};transform:translateY(${px(-60 * leaving)})`,
       smokeW: `position:absolute;inset:0;pointer-events:none;transition:opacity 2.5s;opacity:${raining && rainTime > 1.4 ? 0 : 1}`,
       fireS:
         'position:absolute;left:672px;top:556px;width:80px;height:72px;pointer-events:none;transform-origin:50% 92%;' +

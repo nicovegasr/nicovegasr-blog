@@ -4,17 +4,20 @@
 import type { AboutMeCopy } from '@/features/about-me/copy';
 import GitHubBoard from '@/features/about-me/github-activity/GitHubBoard.astro';
 import type { GitHubActivity } from '@/features/about-me/github-activity/github-activity';
+import type { Locale } from '@/i18n/locale';
 import SocialLinks from '@/layouts/SocialLinks.astro';
 import { AUTHOR } from '@/shared/discovery/author';
+import ProjectLinks from './ProjectLinks.astro';
 import type { TrailContent } from './trail-content';
 
 interface Props {
+  locale: Locale;
   copy: AboutMeCopy;
   content: TrailContent;
   github: GitHubActivity | undefined;
 }
 
-const { copy, content, github } = Astro.props;
+const { locale, copy, content, github } = Astro.props;
 const number = (index: number) => String(index + 1).padStart(2, '0');
 ---
 
@@ -28,6 +31,7 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     <p class="role">{copy.role}</p>
     <p class="lead">{copy.intro}</p>
     <SocialLinks />
+    <ProjectLinks locale={locale} label={copy.projectsLink} />
   </header>
 
   <section aria-labelledby="summary-contributions">

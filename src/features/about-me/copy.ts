@@ -12,12 +12,15 @@ const es = {
     'Campamento de montaña por la mañana: hoguera, tendedero, mochila, lago y un sendero que baja hacia el bosque',
   scrollCue: 'Desliza para empezar',
   throwStone: 'Tirar una piedra al arbusto',
+  projectsLink: 'Ver proyectos',
   stokeFire: 'Avivar el fuego',
+  deskToggle: 'Subir o bajar la mesa',
   achievements: {
     unlocked: '¡Logro desbloqueado!',
     items: {
       heat: { icon: '🔥' },
       watcher: { icon: '👀' },
+      desk: { icon: '💻' },
     },
   },
   greetings: { morning: '¡buenos días!', afternoon: '¡buenas tardes!', night: '¡buenas noches!' },
@@ -89,12 +92,15 @@ const en: typeof es = {
   campAlt: 'Mountain camp in the morning: campfire, clothesline, backpack, lake and a trail going down into the forest',
   scrollCue: 'Scroll to start',
   throwStone: 'Throw a stone at the bush',
+  projectsLink: 'View projects',
   stokeFire: 'Stoke the fire',
+  deskToggle: 'Raise or lower the desk',
   achievements: {
     unlocked: 'Achievement unlocked!',
     items: {
       heat: { icon: '🔥' },
       watcher: { icon: '👀' },
+      desk: { icon: '💻' },
     },
   },
   greetings: { morning: 'good morning!', afternoon: 'good afternoon!', night: 'good evening!' },

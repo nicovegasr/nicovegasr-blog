@@ -1,0 +1,56 @@
+---
+// Next to the social links: my GitHub projects and the stars of this blog's repository.
+import type { Locale } from '@/i18n/locale';
+import RepoStar from '@/layouts/RepoStar.astro';
+
+interface Props {
+  locale: Locale;
+  label: string;
+}
+
+const { locale, label } = Astro.props;
+---
+
+<p class="projects">
+  <a
+    class="projects-link accent-underline"
+    href="https://github.com/nicovegasr"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    {label}
+    <span aria-hidden="true">&nbsp;↗</span>
+  </a>
+  <RepoStar locale={locale} showPrompt={false} />
+</p>
+
+<style>
+  .projects {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-3);
+    margin: 0;
+  }
+
+  .projects-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--camp-soft, var(--color-text-soft));
+    font-size: var(--font-size-small);
+    line-height: 1.5;
+  }
+
+  .projects-link:focus-visible {
+    color: var(--camp-ink, var(--color-ink));
+    text-decoration-thickness: 3px;
+  }
+
+  @media (hover: hover) {
+    .projects-link:hover {
+      color: var(--camp-ink, var(--color-ink));
+      text-decoration-thickness: 3px;
+    }
+  }
+</style>
