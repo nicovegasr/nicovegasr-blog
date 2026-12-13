@@ -33,9 +33,6 @@ const bookId = (item: PillSeriesCard) => `serie-${item.slug}`;
           >
             <PillIcon icon={item.icon} />
             <span class="spine-title">{item.title}</span>
-            <span class="spine-count" aria-hidden="true">
-              {item.draft ? '—' : twoDigits(item.pills.length)}
-            </span>
           </a>
         </li>
       ))}
@@ -122,7 +119,6 @@ const bookId = (item: PillSeriesCard) => `serie-${item.slug}`;
     gap: var(--space-3);
     padding: var(--space-3) 0;
     border: 2px solid var(--color-raised-edge);
-    border-bottom: 0;
     background: var(--color-raised-surface);
     color: var(--color-ink);
     text-decoration: none;
@@ -145,13 +141,6 @@ const bookId = (item: PillSeriesCard) => `serie-${item.slug}`;
     font-weight: 700;
     line-height: 1;
     white-space: nowrap;
-  }
-
-  .spine-count {
-    margin-top: auto;
-    font-family: var(--font-family-mono);
-    font-size: var(--font-size-meta);
-    font-weight: 600;
   }
 
   .spine.is-upcoming {

@@ -193,10 +193,10 @@ test.describe('with reduced motion', () => {
 });
 
 test.describe('on the desktop catalogue', () => {
-  test('shows how many pills each series has', async ({ page }) => {
+  test('shows how many pills each series has in its book', async ({ page }) => {
     await page.goto(catalogue);
 
-    await expect(page.locator('a.spine[href="#serie-docker"] .spine-count')).toHaveText('06');
+    await expect(page.locator('#serie-docker .book-kicker')).toContainText('6');
     await expect(page.locator('#serie-docker .book-index li')).toHaveCount(6);
   });
 
