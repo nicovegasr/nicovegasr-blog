@@ -98,7 +98,7 @@ Text that belongs to one feature lives in that feature's `copy.ts`: `export cons
 ### Search engines and agents
 
 - Every hosted article also builds as plain Markdown at its URL plus `.md` (`/blog/<slug>.md`, `/en/blog/<slug>.md`): front matter for citations, then the body, with relative images replaced by their alt text (`posts/post-markdown.ts`).
-- Every hosted article gets its own share card at `/og/<locale>/<slug>.png`, drawn at build time with Satori and Resvg (`posts/social-image/`): tags, title, author photo and reading time. Satori needs WOFF fonts, so the static `@fontsource/space-grotesk` package sits beside the variable one the site uses. Other pages keep `og-default.png`.
+- Every hosted article gets its own share card at `/og/<locale>/<slug>.png`, drawn at build time with Satori and Resvg (`posts/social-image/`): tags, title, author photo and reading time. Satori needs WOFF fonts, so the static `@fontsource/space-grotesk` package sits beside the variable one the site uses. Other pages keep `og-campamento.png`.
 - `/llms.txt` indexes the articles' Markdown copies, the pill series and the labs (`pages/llms.txt.ts`, rendered by `shared/discovery/llms-text.ts`).
 - After each push to `main`, the IndexNow workflow waits for the Cloudflare deploy and submits every sitemap URL (`scripts/submit-indexnow.mjs`). The key file is `public/<key>.txt`; changing the key means changing both.
 
