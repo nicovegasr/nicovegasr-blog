@@ -7,7 +7,7 @@ export type Pill = {
   readonly locale: Locale;
   readonly title: string;
   readonly subtitle: string;
-  readonly description: string | undefined;
+  readonly description?: string | undefined;
   readonly icon: string;
   readonly order: number;
   readonly momentStage: MomentStage | undefined;
