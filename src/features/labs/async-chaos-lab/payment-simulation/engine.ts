@@ -180,7 +180,8 @@ export function advance(previous: SimulationState, rules: SimulationRules): Simu
     }
     stepProgress.executions++;
     const repeated = stepProgress.effects > 0;
-    if (repeated && rules.countsRepeatedWork) {
+    // A remembered step only runs again when its checkpoint could not be written: that is not rework.
+    if (repeated && rules.countsRepeatedWork && !stepConfig.remember) {
       state.wasted++;
       recordEvent(state, 'wasted');
     }

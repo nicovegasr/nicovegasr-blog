@@ -8,6 +8,14 @@ describe('Worker steps achievements', () => {
     expect(earnedAchievements(run(workerStepsConfig(), workerStepsRules))).toEqual(['brave', 'double']);
   });
 
+  it('can be won without rework by remembering every step and deduplicating the email', () => {
+    const config = workerStepsConfig();
+    config.steps.forEach((step) => (step.remember = true));
+    config.steps[3]!.providerDeduplication = true;
+
+    expect(earnedAchievements(run(config, workerStepsRules))).toEqual(['efficient']);
+  });
+
   it('rewards finishing only when enough steps were skipped and none repeated', () => {
     const won = { ...initialState(workerStepsConfig()), phase: 'won' as const };
 

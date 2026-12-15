@@ -47,7 +47,8 @@ describe('Inside a worker: checkpoints and external effects', () => {
     const state = run(config);
     expect(state.phase).toBe('duplicate');
     expect(totals(state).skipped).toBe(5);
-    expect(totals(state).wasted).toBe(1);
+    // The email runs again because its checkpoint could not be written, not by rework.
+    expect(totals(state).wasted).toBe(0);
     expect(totals(state).executions).toBe(14);
     expect(state.jobs[1]!.steps[2]!.effects).toBe(1);
     expect(state.jobs[2]!.steps[3]!.effects).toBe(2);
