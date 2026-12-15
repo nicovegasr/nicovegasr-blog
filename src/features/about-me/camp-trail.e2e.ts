@@ -64,6 +64,30 @@ for (const locale of ['es', 'en'] as const satisfies readonly Locale[]) {
   });
 }
 
+test('stops painting while the trail stands still, and starts again on the next scroll', async ({ page }) => {
+  await page.addInitScript(() => {
+    const request = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (callback) => {
+      (window as unknown as { paints: number }).paints = ((window as unknown as { paints?: number }).paints ?? 0) + 1;
+      return request(callback);
+    };
+  });
+  const framesIn = async (milliseconds: number) => {
+    const before = await page.evaluate(() => (window as unknown as { paints: number }).paints);
+    await page.waitForTimeout(milliseconds);
+    return (await page.evaluate(() => (window as unknown as { paints: number }).paints)) - before;
+  };
+  await page.goto('/');
+  await expect(page.locator('[data-camp-trail]')).toHaveClass(/is-ready/);
+  await scrollTrailTo(page, 0.45);
+  await expect(panelText(page, 'section')).toHaveText(texts.es.skills, { timeout: 15_000 });
+  await page.waitForTimeout(2_000);
+  expect(await framesIn(1_000)).toBe(0);
+
+  await scrollTrailTo(page, 0.2);
+  await expect(panelText(page, 'section')).not.toHaveText(texts.es.skills, { timeout: 15_000 });
+});
+
 test('the stone thrown at a bush wakes the wolf', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('[data-camp-trail]')).toHaveClass(/is-ready/);

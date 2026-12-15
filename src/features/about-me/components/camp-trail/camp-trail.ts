@@ -12,7 +12,7 @@ import {
   type Bindings,
   type TrailState,
 } from './scene/trail-state';
-import { trailLength } from './scene/trail-timeline';
+import { TRAIL, trailLength } from './scene/trail-timeline';
 import type { TrailContent } from './trail-content';
 import { followScroll } from './trail-scroll';
 import { ROOMY_MEDIA } from './roomy';
@@ -30,13 +30,36 @@ const savedAchievements = (): AchievementId[] =>
     return id.startsWith('home/') && isAchievement(local) ? [local] : [];
   });
 
+/**
+ * Past the camp, a frame depends only on T: once the scroll has settled and nothing is playing
+ * (rain, the wolf, an achievement notice), the next frame would be the same one.
+ */
+const isStill = (state: TrailState, previousT: number, seconds: number): boolean =>
+  // With no time gone by T could not move yet: that says nothing about the scroll having settled.
+  seconds > 0 &&
+  state.T === previousT &&
+  state.T >= TRAIL.campEnd &&
+  !state.raining &&
+  state.wolf < 0 &&
+  state.achievements.toast === '';
+
 const start = (root: HTMLElement, stage: HTMLElement, content: TrailContent, roomy: MediaQueryList) => {
   let state = initialTrailState(savedAchievements());
+  // The loop sleeps while the scene is still, and anything that can change it wakes it up.
+  let sleeping = false;
+  let previous = performance.now();
+  const wake = () => {
+    if (!sleeping) return;
+    sleeping = false;
+    previous = performance.now();
+    requestAnimationFrame(frame);
+  };
   const act = (change: (current: TrailState) => TrailState) => {
     const before = state.achievements.unlocked;
     state = change(state);
     if (state.achievements.unlocked !== before)
       unlockAchievements(state.achievements.unlocked.map((id) => `home/${id}` as const));
+    wake();
   };
   const actions: TrailActions = {
     stokeFire: () => act(stokeFire),
@@ -59,20 +82,29 @@ const start = (root: HTMLElement, stage: HTMLElement, content: TrailContent, roo
     stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
   };
   fit();
-  window.addEventListener('resize', fit);
+  window.addEventListener('resize', () => {
+    fit();
+    wake();
+  });
 
   const scroll = followScroll(root, trailLength(content.hasGitHub), () => roomy.matches);
-  let previous = performance.now();
-  const frame = (now: number) => {
-    const seconds = Math.min(0.1, (now - previous) / 1000);
+  function frame(now: number) {
+    // A frame's time can come just before the moment it was asked for, on waking up.
+    const seconds = Math.min(0.1, Math.max(0, (now - previous) / 1000));
     previous = now;
-    if (roomy.matches) {
-      state = advance({ ...state, T: scroll.step(seconds) }, seconds);
-      values = trailFrame(state, content, greeting, actions);
-      applyBindings(group, values);
+    if (!roomy.matches) {
+      sleeping = true;
+      return;
     }
-    requestAnimationFrame(frame);
-  };
+    const previousT = state.T;
+    state = advance({ ...state, T: scroll.step(seconds) }, seconds);
+    values = trailFrame(state, content, greeting, actions);
+    applyBindings(group, values);
+    if (isStill(state, previousT, seconds)) sleeping = true;
+    else requestAnimationFrame(frame);
+  }
+  window.addEventListener('scroll', wake, { passive: true });
+  roomy.addEventListener('change', wake);
   requestAnimationFrame(frame);
   root.classList.add('is-ready');
 };
