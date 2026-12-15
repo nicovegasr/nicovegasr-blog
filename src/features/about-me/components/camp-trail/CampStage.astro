@@ -12,6 +12,7 @@ import MoorLandscape from './scenery/MoorLandscape.astro';
 import StaircaseLandscape from './scenery/StaircaseLandscape.astro';
 import TrailExplainer from './TrailExplainer.astro';
 import TrailPanel from './TrailPanel.astro';
+import { MAP } from './scene/trail-frame';
 
 interface Props {
   locale: Locale;
@@ -90,7 +91,7 @@ const GUSTS = [356, 404, 448, 590, 640, 694];
   <TrailPanel copy={copy} />
 
   <div class="map" aria-hidden="true" data-s="mapS">
-    <div class="map-line"></div>
+    <div class="map-line" style={`width:${MAP.width}px`}></div>
     <div class="map-fill" data-s="mapFill"></div>
     <template data-for="stages" data-alias="s">
       <span class="map-dot" data-s="s.dot"></span>
@@ -338,7 +339,6 @@ const GUSTS = [356, 404, 448, 590, 640, 694];
     position: absolute;
     top: 23px;
     left: 0;
-    width: 600px;
     height: 2px;
     background: var(--camp-line);
   }

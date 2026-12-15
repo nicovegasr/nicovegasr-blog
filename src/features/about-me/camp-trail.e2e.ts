@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { buildPagePath } from '@/i18n/routes';
 import type { Locale } from '@/i18n/locale';
+import { contactAt, trailLength } from '@/features/about-me/components/camp-trail/scene/trail-timeline';
+import { scrollShareAt } from '@/features/about-me/components/camp-trail/trail-scroll';
 
 const texts = {
   es: { role: 'Ingeniero de software', contributions: 'Lo que aporto', skills: 'Lo que conozco', contact: 'Escríbeme' },
@@ -53,8 +55,8 @@ for (const locale of ['es', 'en'] as const satisfies readonly Locale[]) {
       await scrollTrailTo(page, 0.45);
       await expect(panelText(page, 'section')).toHaveText(texts[locale].skills, { timeout: 15_000 });
 
-      // The build has no GitHub token, so the trail ends at the contact card: walk to its end.
-      await scrollTrailTo(page, 0.98);
+      // The build has no GitHub token: past the moment the contact card shows, the trail ends there.
+      await scrollTrailTo(page, scrollShareAt(contactAt() + 0.5, trailLength(false)));
       const contact = page.locator('[data-camp-stage]').getByRole('link', { name: texts[locale].contact });
       await expect(contact).toBeVisible({ timeout: 15_000 });
       await expect(contact).toHaveAttribute('href', /^mailto:/);

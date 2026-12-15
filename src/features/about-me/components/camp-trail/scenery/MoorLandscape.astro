@@ -2,6 +2,8 @@
 // The moor: one signpost per skill area and, at the end, my standing desk by the GitHub board.
 import type { AboutMeCopy } from '@/features/about-me/copy';
 import CampDesk from './CampDesk.astro';
+import { STAGE } from '../scene/scene-parts';
+import { MOOR } from '../scene/trail-timeline';
 
 interface Props {
   copy: AboutMeCopy;
@@ -14,9 +16,9 @@ const { copy } = Astro.props;
   <div class="world-frame" aria-hidden="true" data-s="worldD">
     <svg
       class="world"
-      width="4300"
-      height="720"
-      viewBox="0 0 4300 720"
+      width={MOOR.widthWithGitHub}
+      height={STAGE.height}
+      viewBox={`0 0 ${MOOR.widthWithGitHub} ${STAGE.height}`}
       fill="none"
       stroke="#0a0a0a"
       stroke-width="2"

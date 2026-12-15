@@ -40,8 +40,8 @@ const PATH: readonly Point[] = [
 ];
 const LINE = polyline(PATH);
 
-/** The hill's layout: its drawing is as tall as `height` (scenery/DescentLandscape.astro). */
-const DESCENT = {
+/** The hill's layout; scenery/DescentLandscape.astro draws it `height` tall. */
+export const DESCENT = {
   height: 1560,
   /** The camera follows the mascot, keeping it this far from the top of the screen. */
   mascotOnScreen: 380,

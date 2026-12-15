@@ -2,7 +2,7 @@
 // The camp: the postcard the page opens on, with the fire and what lives around it.
 // The hero (name, photo and links) comes in through the slot.
 import type { AboutMeCopy } from '@/features/about-me/copy';
-import { SPRITES } from '../scene/scene-parts';
+import { SPRITES, STAGE } from '../scene/scene-parts';
 
 interface Props {
   copy: AboutMeCopy;
@@ -56,7 +56,15 @@ const LEAVES = [
 
 <div class="scene" data-s="sceneA">
   <img class="camp" src="/images/camp/campamento.webp" alt={copy.campAlt} width="1280" height="853" />
-  <svg class="sky" aria-hidden="true" width="1280" height="720" viewBox="0 0 1280 720" fill="#ffffff" stroke="#0a0a0a">
+  <svg
+    class="sky"
+    aria-hidden="true"
+    width={STAGE.width}
+    height={STAGE.height}
+    viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
+    fill="#ffffff"
+    stroke="#0a0a0a"
+  >
     <g style="animation:ct-cloud 70s linear infinite">
       <path d="M120 46 q3 -18 24 -17 q9 -16 29 -10 q19 -4 23 13 q15 2 14 14 z" stroke-width="2"></path>
     </g>

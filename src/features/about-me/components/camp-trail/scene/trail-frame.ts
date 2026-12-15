@@ -71,8 +71,8 @@ const panelBindings = (panel: Panel, scene: ReturnType<typeof sceneAt>): Binding
   };
 };
 
-/** The map at the top: a line as long as `width` (CampStage.astro), with a stop every `step` from `first`. */
-const MAP = { width: 600, first: 20, step: 140 } as const;
+/** The map at the top: a line `width` long (drawn in CampStage.astro), with a stop every `step` from `first`. */
+export const MAP = { width: 600, first: 20, step: 140 } as const;
 
 const mapBindings = (T: number, stages: readonly string[], length: number): Bindings => {
   const reached = mapStage(T);

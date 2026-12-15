@@ -1,14 +1,16 @@
 ---
 // The staircase: switchbacks up the mountain, with a signpost for each year of my journey.
+import { STAIRCASE } from '../scene/staircase-scene';
+import { STAGE } from '../scene/scene-parts';
 ---
 
 <div class="scene" data-s="sceneC">
   <div class="world-frame" aria-hidden="true" data-s="worldC">
     <svg
       class="world"
-      width="1280"
-      height="1500"
-      viewBox="0 0 1280 1500"
+      width={STAGE.width}
+      height={STAIRCASE.height}
+      viewBox={`0 0 ${STAGE.width} ${STAIRCASE.height}`}
       fill="none"
       stroke="#0a0a0a"
       stroke-width="2"

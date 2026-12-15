@@ -89,13 +89,15 @@ const panelAt = (
     };
   }
   if (time > end + MOOR.contactWalk) {
-    const contact = window01(time, end + 1.6, 0.5) * (hasGitHub ? 1 - window01(time, githubStart(), 0.4) : 1);
+    const contact =
+      window01(time, end + MOOR.contactShows, MOOR.contactFade) *
+      (hasGitHub ? 1 - window01(time, githubStart(), 0.4) : 1);
     return {
       ...EMPTY_PANEL,
       section: titles.skills,
       title: titles.arrival,
       enter: window01(time, end + MOOR.contactWalk, 0.4),
-      ...(time > end + 1.6 && !(hasGitHub && time > githubStart() + 0.5) ? { contact } : {}),
+      ...(time > end + MOOR.contactShows && !(hasGitHub && time > githubStart() + 0.5) ? { contact } : {}),
     };
   }
   const area = skills[stroll.station];

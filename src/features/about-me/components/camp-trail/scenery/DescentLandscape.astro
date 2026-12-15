@@ -1,14 +1,16 @@
 ---
 // The descent: the zigzag down the hill to the lake, with a cairn for each thing I bring.
+import { DESCENT } from '../scene/descent-scene';
+import { STAGE } from '../scene/scene-parts';
 ---
 
 <div class="scene" data-s="sceneB">
   <div class="world-frame" aria-hidden="true" data-s="worldB">
     <svg
       class="world"
-      width="1280"
-      height="1560"
-      viewBox="0 0 1280 1560"
+      width={STAGE.width}
+      height={DESCENT.height}
+      viewBox={`0 0 ${STAGE.width} ${DESCENT.height}`}
       fill="none"
       stroke="#e9e9e4"
       stroke-width="1.5"
@@ -30,9 +32,9 @@
     </svg>
     <svg
       class="world"
-      width="1280"
-      height="1560"
-      viewBox="0 0 1280 1560"
+      width={STAGE.width}
+      height={DESCENT.height}
+      viewBox={`0 0 ${STAGE.width} ${DESCENT.height}`}
       fill="none"
       stroke="#0a0a0a"
       stroke-width="2"

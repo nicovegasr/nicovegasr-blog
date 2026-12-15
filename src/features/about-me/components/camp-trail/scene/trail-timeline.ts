@@ -48,6 +48,9 @@ export const MOOR = {
   /** After the last station the mascot walks a little further to the contact card. */
   toContact: 220,
   contactWalk: 1.4,
+  /** The contact card shows this long after the last station, and fades in over `contactFade`. */
+  contactShows: 1.6,
+  contactFade: 0.5,
   /** The GitHub stop starts this long after the end of the stations… */
   githubDelay: 5.2,
   /** …at this x, with the board to its right. */
@@ -68,6 +71,9 @@ export const moorStationsEnd = (): number =>
   MOOR.walk + MOOR.stations.length * MOOR.dwell + (MOOR.stations.length - 1) * MOOR.walk;
 
 export const githubStart = (): number => moorStationsEnd() + MOOR.githubDelay;
+
+/** T at which the contact card shows (and the trail's end, without GitHub, has to leave room for it). */
+export const contactAt = (): number => TRAIL.moorWalkStart + moorStationsEnd() + MOOR.contactShows;
 
 /** The stage the map marks as reached: -1 at the camp, then descent, lake, staircase, moor and arrival. */
 export const mapStage = (T: number): number => {

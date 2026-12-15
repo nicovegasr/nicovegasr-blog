@@ -42,8 +42,8 @@ const PATH: readonly Point[] = [
 ];
 const LINE = polyline(PATH);
 
-/** The mountain's layout: its drawing is as tall as `height` (scenery/StaircaseLandscape.astro). */
-const STAIRCASE = {
+/** The mountain's layout; scenery/StaircaseLandscape.astro draws it `height` tall. */
+export const STAIRCASE = {
   height: 1500,
   /** The camera follows the mascot, keeping it this far from the top of the screen. */
   mascotOnScreen: 430,

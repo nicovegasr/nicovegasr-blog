@@ -16,6 +16,9 @@ const INTRO_SPEED = 2.2;
 /** How quickly T catches up with the scroll: smooth, without feeling late. */
 const FOLLOW = 7;
 
+/** Share of the trail's scroll (0 where it starts, 1 at its end) that brings the reader to T. */
+export const scrollShareAt = (T: number, length: number): number => clamp01((T - INTRO_END) / (length - INTRO_END));
+
 type Mode = 'camp' | 'opening' | 'closing' | 'trail';
 
 const DOWN_KEYS = ['ArrowDown', 'PageDown', ' ', 'End'];
