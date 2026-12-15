@@ -8,6 +8,7 @@ import Navigation from '@/layouts/Navigation.astro';
 import Footer from '@/layouts/Footer.astro';
 import JsonLd from '@/shared/discovery/JsonLd.astro';
 import { buildSiteGraph } from '@/shared/discovery/structured-data';
+import { AUTHOR } from '@/shared/discovery/author';
 
 import '@fontsource-variable/space-grotesk/wght.css';
 import '@fontsource-variable/inter/wght.css';
@@ -76,6 +77,7 @@ const pathForLocale = (target: Locale): string =>
     </script>
     <title>{documentTitle}</title>
     <meta name="description" content={documentDescription} />
+    <meta name="author" content={AUTHOR.name} />
     <link rel="canonical" href={canonicalUrl} />
     {LOCALES.map((target) => (
       <link rel="alternate" hreflang={target} href={toAbsoluteUrl(pathForLocale(target))} />
