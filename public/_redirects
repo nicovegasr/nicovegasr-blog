@@ -1,3 +1,12 @@
 # Spanish moved from /es/ to the root; keep every shared /es/ link working.
 /es /  301
 /es/* /:splat  301
+# Old sections that no longer exist. Temporary (302) in case they come back.
+/proyectos /contenido/laboratorios/  302
+/proyectos/* /contenido/laboratorios/  302
+/apuntes /contenido/pildoras/  302
+/apuntes/* /contenido/pildoras/  302
+/en/projects /en/content/labs/  302
+/en/projects/* /en/content/labs/  302
+/en/notes /en/content/pills/  302
+/en/notes/* /en/content/pills/  302
