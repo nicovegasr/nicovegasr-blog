@@ -104,6 +104,8 @@ const start = (root: HTMLElement, stage: HTMLElement, content: TrailContent, roo
     else requestAnimationFrame(frame);
   }
   window.addEventListener('scroll', wake, { passive: true });
+  // The section can change height with nothing scrolling (late fonts, a layout change): its T moves too.
+  new ResizeObserver(wake).observe(root);
   roomy.addEventListener('change', wake);
   requestAnimationFrame(frame);
   root.classList.add('is-ready');

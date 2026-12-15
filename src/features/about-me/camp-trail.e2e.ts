@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { buildPagePath } from '@/i18n/routes';
 import type { Locale } from '@/i18n/locale';
-import { contactAt, trailLength } from '@/features/about-me/components/camp-trail/scene/trail-timeline';
+import { MOOR, contactAt, trailLength } from '@/features/about-me/components/camp-trail/scene/trail-timeline';
 import { scrollShareAt } from '@/features/about-me/components/camp-trail/trail-scroll';
 
 const texts = {
@@ -56,9 +56,11 @@ for (const locale of ['es', 'en'] as const satisfies readonly Locale[]) {
       await expect(panelText(page, 'section')).toHaveText(texts[locale].skills, { timeout: 15_000 });
 
       // The build has no GitHub token: past the moment the contact card shows, the trail ends there.
-      await scrollTrailTo(page, scrollShareAt(contactAt() + 0.5, trailLength(false)));
+      await scrollTrailTo(page, scrollShareAt(contactAt() + MOOR.contactFade, trailLength(false)));
       const contact = page.locator('[data-camp-stage]').getByRole('link', { name: texts[locale].contact });
       await expect(contact).toBeVisible({ timeout: 15_000 });
+      // Visible is not enough: a card at opacity 0 is still visible to Playwright.
+      await expect(page.locator('[data-camp-stage] [data-s="hireS"]')).toHaveCSS('opacity', '1');
       await expect(contact).toHaveAttribute('href', /^mailto:/);
     });
   });

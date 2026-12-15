@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TRAIL, contactAt, githubStart, mapStage, moorStationsEnd, sceneAt, trailLength } from './trail-timeline';
+import { MOOR, TRAIL, contactAt, githubStart, mapStage, moorStationsEnd, sceneAt, trailLength } from './trail-timeline';
 
 describe('the trail timeline', () => {
   it('walks the scenes in order', () => {
@@ -24,7 +24,7 @@ describe('the trail timeline', () => {
   });
 
   it('leaves room for the contact card before the end', () => {
-    expect(contactAt() + 0.5).toBeLessThan(trailLength(false));
+    expect(contactAt() + MOOR.contactFade).toBeLessThan(trailLength(false));
   });
 
   it('is long enough to reach GitHub when there are figures', () => {

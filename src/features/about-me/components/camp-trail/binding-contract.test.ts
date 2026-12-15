@@ -28,23 +28,32 @@ const sources = [
 ].map((file) => ({ file, text: readFileSync(here + file, 'utf8') }));
 
 /** A bound name; `${…}` in the markup stands for any value. */
-type Use = { readonly file: string; readonly path: string; readonly list?: string; readonly alias?: string };
+type Use = {
+  readonly file: string;
+  readonly path: string;
+  readonly list?: string;
+  readonly alias?: string;
+  readonly event?: boolean;
+};
 
 /** `data-s="key"`, `data-s={`key${…}`}` or `data-s={condition ? 'key' : undefined}`. */
 const ATTRIBUTE = /data-(s|t|if|a|on)=(?:"([^"]*)"|\{`([^`]*)`\}|\{[^}?]*\?\s*'([^']*)'[^}]*\})/g;
 const TEMPLATE = /<template data-for="(\w+)" data-alias="(\w+)">([\s\S]*?)<\/template>/g;
 
-const pathsIn = (markup: string): string[] =>
+const pathsIn = (markup: string): { path: string; event: boolean }[] =>
   [...markup.matchAll(ATTRIBUTE)].flatMap(([, kind, plain, literal, conditional]) => {
     const value = plain ?? literal ?? conditional ?? '';
-    return kind === 'a' || kind === 'on' ? value.split(';').map((pair) => pair.split(':')[1] ?? '') : [value];
+    const event = kind === 'on';
+    return kind === 'a' || event
+      ? value.split(';').map((pair) => ({ path: pair.split(':')[1] ?? '', event }))
+      : [{ path: value, event }];
   });
 
 const uses: Use[] = sources.flatMap(({ file, text }) => [
-  ...pathsIn(text.replace(TEMPLATE, '')).map((path) => ({ file, path })),
+  ...pathsIn(text.replace(TEMPLATE, '')).map(({ path, event }) => ({ file, path, event })),
   ...[...text.matchAll(TEMPLATE)].flatMap(([, list = '', alias = '', body = '']) => [
     { file, path: list },
-    ...pathsIn(body).map((path) => ({ file, path, list, alias })),
+    ...pathsIn(body).map(({ path, event }) => ({ file, path, list, alias, event })),
   ]),
 ]);
 
@@ -128,6 +137,27 @@ describe('the bindings of the trail', () => {
     const keys = new Set(frames.flatMap((frame) => Object.keys(frame)));
     const unread = [...keys].filter((key) => !heads.some((head) => head.test(key)));
     expect(unread).toEqual([]);
+  });
+
+  it('listens only to events the browser sends', () => {
+    const types = sources.flatMap(({ file, text }) =>
+      [...text.matchAll(/data-on=(?:"([^"]*)"|\{`([^`]*)`\})/g)].flatMap(([, plain, literal]) =>
+        (plain ?? literal ?? '').split(';').map((pair) => `${file}: ${pair.split(':')[0] ?? ''}`),
+      ),
+    );
+    expect(types.length).toBeGreaterThan(0);
+    expect(types.filter((type) => !/: (click|pointerdown|keydown)$/.test(type))).toEqual([]);
+  });
+
+  it('binds events to actions, not to values', () => {
+    const events = uses.filter((use) => use.event);
+    expect(events.length).toBeGreaterThan(0);
+    const notActions = events.filter((use) =>
+      frames.some((frame) =>
+        Object.entries(frame).some(([key, value]) => matcher(use.path).test(key) && typeof value !== 'function'),
+      ),
+    );
+    expect(notActions.map((use) => `${use.file}: ${use.path}`)).toEqual([]);
   });
 
   it('paints the same names on every frame, so nothing is left unpainted', () => {
