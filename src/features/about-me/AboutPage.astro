@@ -10,14 +10,12 @@ import { findContributions } from '@/features/about-me/contributions';
 import { findGitHubActivity } from '@/features/about-me/github-activity/github-activity-repository';
 import { findSkillAreas } from '@/features/about-me/skills';
 import { findAllTimelineEntries } from '@/features/about-me/timeline-repository';
-import { getTranslator } from '@/i18n/translator';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
-const translate = getTranslator(locale);
 const copy = aboutMeCopy(locale);
 const github = await findGitHubActivity(import.meta.env.GITHUB_TOKEN);
 const content = buildTrailContent({
@@ -29,7 +27,7 @@ const content = buildTrailContent({
 });
 ---
 
-<BaseLayout locale={locale} title={translate('site.title')} description={copy.metaDescription}>
+<BaseLayout locale={locale} title={copy.metaTitle} description={copy.metaDescription} profilePage>
   {
     /* The mascot's sheets are CSS backgrounds set by the script, so the browser would only ask for them
        once it runs: on a first visit the camp showed without the mascot. Ask for them with the page. */

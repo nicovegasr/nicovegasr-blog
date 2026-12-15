@@ -12,6 +12,26 @@ describe('buildSiteGraph', () => {
     expect(website?.publisher).toEqual({ '@id': 'https://example.com/#person' });
     expect(person).toMatchObject({ '@type': 'Person', '@id': 'https://example.com/#person' });
     expect(person?.sameAs).toContain('https://github.com/nicovegasr');
+    expect(person?.alternateName).toContain('Nico Vegas');
+  });
+
+  it("marks the home page as the author's profile page", () => {
+    const graph = buildSiteGraph({
+      siteUrl: SITE_URL,
+      name: 'Site',
+      description: 'About',
+      language: 'es',
+      profilePageUrl: 'https://example.com/',
+    });
+    const profile = (graph['@graph'] as Record<string, unknown>[]).find((node) => node['@type'] === 'ProfilePage');
+
+    expect(profile?.mainEntity).toEqual({ '@id': 'https://example.com/#person' });
+  });
+
+  it('describes no profile page elsewhere', () => {
+    const graph = buildSiteGraph({ siteUrl: SITE_URL, name: 'Site', description: 'About', language: 'es' });
+
+    expect(graph['@graph']).toHaveLength(2);
   });
 });
 

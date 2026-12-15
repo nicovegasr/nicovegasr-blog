@@ -2,6 +2,7 @@
 import { otherLocale } from '@/i18n/locale';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import type { Locale } from '@/i18n/locale';
+import { getTranslator } from '@/i18n/translator';
 import { buildBlogPostMarkdownPath, buildBlogPostPath, buildBlogPostSocialImagePath } from '@/i18n/routes';
 import JsonLd from '@/shared/discovery/JsonLd.astro';
 import { buildArticleGraph } from '@/shared/discovery/structured-data';
@@ -17,6 +18,7 @@ interface Props {
 }
 
 const { locale, slug } = Astro.props;
+const translate = getTranslator(locale);
 const renderable = await findRenderablePost(locale, slug);
 if (renderable === null) {
   throw new Error(`Post not found: ${locale}/${slug}`);
@@ -47,7 +49,7 @@ const articleGraph = buildArticleGraph({
 
 <BaseLayout
   locale={locale}
-  title={post.title}
+  title={`${post.title} — ${translate('site.title')}`}
   description={post.summary}
   openGraphType="article"
   openGraphImagePath={socialImagePath}

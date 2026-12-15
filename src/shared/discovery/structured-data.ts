@@ -17,6 +17,8 @@ export type SiteDescription = {
   name: string;
   description: string;
   language: string;
+  // Set on the home page, which is the author's profile: Google reads it as a ProfilePage.
+  profilePageUrl?: string | undefined;
 };
 
 export const buildSiteGraph = (site: SiteDescription): JsonLdNode => ({
@@ -27,6 +29,7 @@ export const buildSiteGraph = (site: SiteDescription): JsonLdNode => ({
       '@id': websiteId(site.siteUrl),
       url: absoluteUrl('/', site.siteUrl),
       name: site.name,
+      alternateName: AUTHOR.alternateNames,
       description: site.description,
       inLanguage: site.language,
       publisher: { '@id': personId(site.siteUrl) },
@@ -35,10 +38,26 @@ export const buildSiteGraph = (site: SiteDescription): JsonLdNode => ({
       '@type': 'Person',
       '@id': personId(site.siteUrl),
       name: AUTHOR.name,
+      givenName: AUTHOR.givenName,
+      familyName: AUTHOR.familyName,
+      alternateName: AUTHOR.alternateNames,
+      jobTitle: AUTHOR.jobTitle,
       url: absoluteUrl('/', site.siteUrl),
       image: absoluteUrl(AUTHOR.portraitPath, site.siteUrl),
       sameAs: Object.values(AUTHOR.profiles),
     },
+    ...(site.profilePageUrl === undefined
+      ? []
+      : [
+          {
+            '@type': 'ProfilePage',
+            '@id': `${site.profilePageUrl}#profile`,
+            url: site.profilePageUrl,
+            inLanguage: site.language,
+            mainEntity: { '@id': personId(site.siteUrl) },
+            isPartOf: { '@id': websiteId(site.siteUrl) },
+          },
+        ]),
   ],
 });
 

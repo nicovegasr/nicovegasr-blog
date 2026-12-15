@@ -1,7 +1,9 @@
 import { defineCopy } from '@/i18n/copy';
 
 const es = {
-  metaDescription: 'Nicolás Vegas, ingeniero de software: lo que aporto, mi trayectoria y lo que conozco.',
+  metaTitle: 'Nicolás Vegas Rodríguez (nicovegasr) — Ingeniero de software',
+  metaDescription:
+    'Nicolás Vegas Rodríguez (Nico Vegas), ingeniero de software de backend, arquitectura e infraestructura: lo que aporto, mi trayectoria y lo que conozco.',
   trailLabel: 'Nicolás Vegas: recorrido por lo que aporto, mi trayectoria y lo que conozco',
   name: 'Nicolás Vegas',
   role: 'Ingeniero de software · Backend, arquitectura e infraestructura',
@@ -83,7 +85,9 @@ const es = {
 };
 
 const en: typeof es = {
-  metaDescription: 'Nicolás Vegas, software engineer: what I bring, my journey and what I know.',
+  metaTitle: 'Nicolás Vegas Rodríguez (nicovegasr) — Software engineer',
+  metaDescription:
+    'Nicolás Vegas Rodríguez (Nico Vegas), software engineer in backend, architecture and infrastructure: what I bring, my journey and what I know.',
   trailLabel: 'Nicolás Vegas: a trail through what I bring, my journey and what I know',
   name: 'Nicolás Vegas',
   role: 'Software engineer · Backend, architecture and infrastructure',

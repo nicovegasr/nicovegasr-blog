@@ -24,6 +24,7 @@ interface Props {
   clientNavigation?: boolean;
   alternatePaths?: Partial<Record<Locale, string>>;
   openGraphImagePath?: string;
+  profilePage?: boolean;
 }
 
 const {
@@ -34,6 +35,7 @@ const {
   clientNavigation = false,
   alternatePaths = {},
   openGraphImagePath = '/og-default.png',
+  profilePage = false,
 } = Astro.props;
 const translate = getTranslator(locale);
 
@@ -106,6 +108,7 @@ const pathForLocale = (target: Locale): string =>
         name: siteName,
         description: translate('site.description'),
         language: locale,
+        profilePageUrl: profilePage ? canonicalUrl : undefined,
       })}
     />
     <slot name="head" />
