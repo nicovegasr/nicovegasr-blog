@@ -2,6 +2,7 @@
 kind: 'pill'
 title: 'Dockerfile'
 subtitle: 'La receta'
+description: "Qué es un Dockerfile, qué problema resuelve y cómo funciona por dentro: las instrucciones con las que Docker construye la imagen de tu aplicación."
 icon: 'dockerfile'
 order: 2
 publicationDate: 2026-07-04

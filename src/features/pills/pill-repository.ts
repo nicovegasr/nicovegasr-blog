@@ -48,6 +48,7 @@ const toPill = (entry: PillItemEntry): Pill | null => {
     locale: identifier.locale,
     title: entry.data.title,
     subtitle: entry.data.subtitle,
+    description: entry.data.description,
     icon: entry.data.icon,
     order: entry.data.order,
     momentStage: entry.data.momentStage,

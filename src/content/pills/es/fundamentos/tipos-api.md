@@ -2,6 +2,7 @@
 kind: 'pill'
 title: 'Tipos de API'
 subtitle: 'Cuatro estilos web'
+description: "Los cuatro tipos de API web más comunes: REST, SOAP, GraphQL y gRPC. Cómo funciona cada uno y en qué se diferencian, con ejemplos."
 icon: 'network'
 order: 2
 publicationDate: 2026-08-21

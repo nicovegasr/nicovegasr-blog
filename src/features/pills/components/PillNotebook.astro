@@ -34,7 +34,7 @@ const alternatePaths = {
   locale={locale}
   clientNavigation
   title={activePill ? `${activePill.title} — ${series.title}` : `${series.title} — ${copy.heading}`}
-  description={activePill?.subtitle ?? series.summary}
+  description={activePill?.description ?? activePill?.subtitle ?? series.summary}
   openGraphType={activePill ? 'article' : 'website'}
   alternatePaths={alternatePaths}
 >

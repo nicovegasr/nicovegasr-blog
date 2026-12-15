@@ -2,6 +2,7 @@
 kind: 'pill'
 title: 'What is an SDK?'
 subtitle: 'The toolkit'
+description: "What an SDK (Software Development Kit) is, what it includes beyond the library and when to use one, with an example uploading a file to Amazon S3."
 icon: 'layers'
 order: 3
 publicationDate: 2026-08-21

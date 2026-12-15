@@ -2,6 +2,7 @@
 kind: 'pill'
 title: '¿Qué es un SDK?'
 subtitle: 'El kit'
+description: "Qué es un SDK (Software Development Kit), qué incluye además de la librería y cuándo conviene usarlo, con un ejemplo subiendo un archivo a Amazon S3."
 icon: 'layers'
 order: 3
 publicationDate: 2026-08-21

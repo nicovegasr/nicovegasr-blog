@@ -1,7 +1,8 @@
 ---
 kind: 'pill'
-title: 'Keep It Simple, Stupid (KISS)'
+title: 'The KISS principle: Keep It Simple, Stupid'
 subtitle: 'Solve without overcomplicating'
+description: "What the KISS principle (Keep It Simple, Stupid) means and how to apply it: the simplest way to solve a problem, with a code example."
 icon: 'simple'
 order: 1
 momentStage: 'kiss'

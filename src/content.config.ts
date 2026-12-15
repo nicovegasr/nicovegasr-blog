@@ -70,6 +70,8 @@ const pills = defineCollection({
       kind: z.literal('pill'),
       title: z.string().min(1).max(80),
       subtitle: z.string().min(1).max(80),
+      // What search engines show under the title; the subtitle is too short for that.
+      description: z.string().min(50).max(160).optional(),
       icon: z.string().min(1),
       order: z.number().int(),
       momentStage: z.enum(MOMENT_STAGES).optional(),

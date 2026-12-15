@@ -2,6 +2,7 @@
 kind: 'pill'
 title: '¿Qué es Docker?'
 subtitle: 'La plataforma'
+description: "Qué es Docker y qué problema resuelve: empaquetar una aplicación con todo lo que necesita para que funcione igual en local, en pruebas y en producción."
 icon: 'container'
 order: 1
 publicationDate: 2026-07-03

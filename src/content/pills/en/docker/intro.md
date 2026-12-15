@@ -2,6 +2,7 @@
 kind: 'pill'
 title: 'What is Docker?'
 subtitle: 'The platform'
+description: "What Docker is and what problem it solves: packaging an application with everything it needs so it runs the same locally, in testing and in production."
 icon: 'container'
 order: 1
 publicationDate: 2026-07-03
