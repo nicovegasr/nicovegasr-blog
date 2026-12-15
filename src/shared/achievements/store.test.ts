@@ -40,12 +40,6 @@ describe('achievements store', () => {
     expect(window.dispatchEvent).toHaveBeenCalledTimes(2);
   });
 
-  it('brings in what the camp saved under its old key', async () => {
-    storage.set('nicovegasr:camp-achievements', JSON.stringify(['heat']));
-    const { unlockedAchievements } = await import('./store');
-    expect(unlockedAchievements()).toEqual(['home/heat']);
-  });
-
   it('still counts them for the visit when storage is blocked', async () => {
     vi.stubGlobal('localStorage', {
       getItem: () => {

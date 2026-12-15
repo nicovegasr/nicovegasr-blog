@@ -5,8 +5,6 @@ import { ACHIEVEMENTS, isAchievementId, type AchievementId } from './catalogue';
  * Every change is announced with ACHIEVEMENTS_CHANGED so the header count follows along.
  */
 const KEY = 'nicovegasr:achievements';
-/** The camp kept its own list before the header gathered them all. */
-const LEGACY_CAMP_KEY = 'nicovegasr:camp-achievements';
 export const ACHIEVEMENTS_CHANGED = 'nicovegasr:achievements-changed';
 
 /** What this visit unlocked while storage was blocked. */
@@ -25,10 +23,8 @@ const read = (key: string): unknown => {
 };
 
 export const unlockedAchievements = (): AchievementId[] => {
-  const legacy = read(LEGACY_CAMP_KEY);
-  const camp = Array.isArray(legacy) ? legacy.map((id) => `home/${String(id)}`) : [];
   const saved = read(KEY);
-  return knownAchievements([...memory, ...(Array.isArray(saved) ? saved : []), ...camp]);
+  return knownAchievements([...memory, ...(Array.isArray(saved) ? saved : [])]);
 };
 
 /** Adds the ids; returns the ones that were new. */
