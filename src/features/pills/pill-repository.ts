@@ -1,7 +1,6 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import type { Locale } from '@/i18n/locale';
 import {
-  isPublished,
   pillLeafSlugOf,
   railOrder,
   seriesOrder,
@@ -10,6 +9,7 @@ import {
   type PillSeries,
   type PillSeriesCard,
 } from '@/features/pills/pill';
+import { isPublished } from '@/shared/publication/publication';
 import { parseLocalizedEntryIdentifier } from '@/i18n/entry-identifier';
 import { calculateReadingTimeInMinutes } from '@/shared/reading-time/reading-time';
 

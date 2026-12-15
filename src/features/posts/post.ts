@@ -19,9 +19,6 @@ export type Post = {
   readonly external: ExternalPublication | undefined;
 };
 
-export const isPublished = (post: Post, now: Date = new Date()): boolean =>
-  post.publicationDate.getTime() <= now.getTime();
-
 export const isHosted = (post: Post): boolean => post.external === undefined;
 
 export const buildPostLink = (post: Post): string => post.external?.url ?? buildBlogPostPath(post.locale, post.slug);

@@ -36,9 +36,6 @@ export const seriesSlugOf = (pillSlug: string): string => pillSlug.split('/')[0]
 
 export const pillLeafSlugOf = (pillSlug: string): string => pillSlug.split('/').slice(1).join('/');
 
-export const isPublished = (entry: { publicationDate: Date; draft?: boolean }, now: Date = new Date()): boolean =>
-  !entry.draft && entry.publicationDate.getTime() <= now.getTime();
-
 const byOrderAscending = (a: Pill, b: Pill): number => a.order - b.order;
 
 export const seriesOrder = (series: readonly PillSeries[]): PillSeries[] =>

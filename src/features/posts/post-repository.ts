@@ -1,6 +1,7 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import type { Locale } from '@/i18n/locale';
-import { isHosted, isPublished, sharedTagCountWith, type Post } from '@/features/posts/post';
+import { isHosted, sharedTagCountWith, type Post } from '@/features/posts/post';
+import { isPublished } from '@/shared/publication/publication';
 import { calculateReadingTimeInMinutes } from '@/shared/reading-time/reading-time';
 import { parseLocalizedEntryIdentifier } from '@/i18n/entry-identifier';
 

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  isPublished,
   neighboringPills,
   pillLeafSlugOf,
   railOrder,
@@ -85,13 +84,5 @@ describe('neighboringPills', () => {
       previous: undefined,
       next: undefined,
     });
-  });
-});
-
-describe('isPublished', () => {
-  it('hides entries dated in the future', () => {
-    const now = new Date('2026-01-10');
-    expect(isPublished({ publicationDate: new Date('2026-01-20') }, now)).toBe(false);
-    expect(isPublished({ publicationDate: new Date('2026-01-01') }, now)).toBe(true);
   });
 });
