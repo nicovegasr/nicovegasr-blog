@@ -14,7 +14,8 @@
     "architecture": "node scripts/architecture/generate.mjs",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@astrojs/rss": "4.0.19",

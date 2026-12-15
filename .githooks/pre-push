@@ -1,0 +1,8 @@
+#!/bin/sh
+# Blocks the push when the linter fails (prettier, eslint and file length).
+# Installed by `npm install` through the "prepare" script.
+echo "pre-push: npm run lint"
+npm run --silent lint || {
+  echo "pre-push: lint failed, push cancelled (fix it or use --no-verify)" >&2
+  exit 1
+}
