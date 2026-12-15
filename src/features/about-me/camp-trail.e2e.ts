@@ -53,7 +53,8 @@ for (const locale of ['es', 'en'] as const satisfies readonly Locale[]) {
       await scrollTrailTo(page, 0.45);
       await expect(panelText(page, 'section')).toHaveText(texts[locale].skills, { timeout: 15_000 });
 
-      await scrollTrailTo(page, 0.86);
+      // The build has no GitHub token, so the trail ends at the contact card: walk to its end.
+      await scrollTrailTo(page, 0.98);
       const contact = page.locator('[data-camp-stage]').getByRole('link', { name: texts[locale].contact });
       await expect(contact).toBeVisible({ timeout: 15_000 });
       await expect(contact).toHaveAttribute('href', /^mailto:/);
