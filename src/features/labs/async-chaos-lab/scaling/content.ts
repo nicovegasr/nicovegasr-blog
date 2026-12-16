@@ -1,5 +1,6 @@
 import { defineCopy } from '@/i18n/copy';
 import type { Locale } from '@/i18n/locale';
+import { PAYMENT_COUNT } from './engine';
 
 export type Names = {
   api: string;
@@ -9,7 +10,13 @@ export type Names = {
   jobs: string[];
 };
 
-const numberedPayments = (word: string) => Array.from({ length: 24 }, (_, index) => `${word} #${index + 1}`);
+export function scalingName(names: Names, key: string) {
+  if (key.startsWith('step-')) return names.steps[Number(key.slice(5))]!;
+  if (key.startsWith('job-')) return names.jobs[Number(key.slice(4))]!;
+  return names[key as 'api' | 'queue' | 'worker'];
+}
+
+const numberedPayments = (word: string) => Array.from({ length: PAYMENT_COUNT }, (_, index) => `${word} #${index + 1}`);
 
 const defaultNames = defineCopy<Names>({
   es: {
