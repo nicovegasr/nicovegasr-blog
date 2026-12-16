@@ -15,6 +15,8 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:e2e": "playwright test",
+    "test:visual:baseline": "playwright test -c playwright.visual.config.ts --update-snapshots",
+    "test:visual": "playwright test -c playwright.visual.config.ts",
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {

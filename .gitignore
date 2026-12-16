@@ -12,4 +12,5 @@ dist
 poc/
 test-results/
 playwright-report/
+.visual-baseline/
 architecture-site/
