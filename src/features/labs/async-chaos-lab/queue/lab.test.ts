@@ -8,6 +8,12 @@ describe('Queue achievements', () => {
     expect(earnedAchievements(run(queueConfig(), queueRules))).toEqual(['brave']);
   });
 
+  it('rewards the duplicate created when a durable queue redelivers without ID protection', () => {
+    const config = queueConfig();
+    config.storage = 'db';
+    expect(earnedAchievements(run(config, queueRules))).toEqual(['double', 'survivor']);
+  });
+
   it('rewards surviving the crash and keeping one record per ID', () => {
     const config = queueConfig();
     config.storage = 'db';
