@@ -1,5 +1,9 @@
 import { JOB_COUNT, PLAYBACK_SPEEDS, TICK_MILLISECONDS, totals } from './engine';
 import type { SimulationState } from './engine';
+import { achievementIds, type AchievementId } from './achievements';
+import { achievementList, achievementToast, labShell, stepCards } from './markup';
+import { workerFrame, type WorkerActor } from './worker-actor';
+import { escapeHtml } from '../shared/text';
 import type { PaintedPaymentLab, PaymentLabView } from './lab-view';
 
 // Paint the current engine snapshot. Animation and DOM state cannot commit work.
@@ -150,4 +154,92 @@ export function paintSteps(lab: PaintedPaymentLab) {
       failed,
     });
   }
+}
+
+export function paintPaymentLab(lab: PaintedPaymentLab, actor: WorkerActor | undefined) {
+  paintStatus(lab);
+  paintControls(lab);
+  paintNames(lab);
+  paintJobs(lab);
+  lab.definition.paintSystem(lab);
+  paintActiveJob(lab);
+  paintSteps(lab);
+  paintActor(lab, actor);
+  const [title, text] = lab.definition.feedback(lab);
+  lab.replace(
+    '[data-feedback]',
+    /* HTML */ `<strong>${escapeHtml(title)}</strong>
+      <p>${text}</p>`,
+  );
+  paintMetrics(lab);
+}
+
+function paintMetrics(lab: PaintedPaymentLab) {
+  const counts = totals(lab.state);
+  lab.replace(
+    '[data-results]',
+    /* HTML */ `<span><b>${counts.done}</b> ${lab.copy.completedCount}</span
+      ><span><b>${counts.lost}</b> ${lab.copy.lostCount}</span>${lab.definition.metrics(lab)}`,
+  );
+}
+
+function paintActor(lab: PaintedPaymentLab, actor: WorkerActor | undefined) {
+  const frame = workerFrame(lab.state, lab.retryStage);
+  actor?.render(
+    frame,
+    lab.speed,
+    lab.playing || !!lab.retryStage,
+    matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  lab.element('[data-worker-journey]').dataset.actorState = frame.state;
+  for (let index = 0; index < lab.config.steps.length; index++) {
+    const station = lab.element(`[data-actor-station="${index}"]`);
+    station.classList.toggle('is-current', index === frame.step);
+    const progress = lab.state.jobs[Math.max(0, lab.state.active)]!.steps[index]!;
+    station.classList.toggle(
+      'is-finished',
+      progress.effects > 0 && !(frame.state === 'uncertain' && index === frame.step),
+    );
+  }
+  const caption: Record<typeof frame.state, string> = {
+    idle: lab.copy.workerReadyWaitingForPayment,
+    working: lab.copy.numberedStep(frame.step + 1, lab.step(frame.step)),
+    saving: lab.copy.savingThisStepsCheckpoint,
+    skipping: lab.copy.stepSavedSkippingIt(frame.step + 1),
+    dead: lab.copy.workerCrashedEarlierEffectsRemain,
+    uncertain: lab.copy.stillAliveWaitingForConfirmation,
+    duplicate: lab.copy.sameIdProducedTwoEffects,
+    returning: ['activation-failed', 'worker-retry'].includes(lab.state.incident)
+      ? lab.copy.newWorkerSamePaymentBackToStart
+      : lab.copy.sameWorkerSamePaymentBackToStart,
+    done: lab.copy.paymentCompleteWorkDelivered,
+  };
+  lab.element('[data-actor-caption]').textContent =
+    `${!lab.playing && !lab.retryStage && lab.state.phase === 'running' ? lab.copy.paused : ''}${caption[frame.state]}`;
+}
+
+export function paintAchievements(lab: PaintedPaymentLab, unlocked: ReadonlySet<AchievementId>) {
+  lab.replace(
+    '[data-achievement-summary]',
+    `✦ ${lab.copy.sessionAchievements} · ${unlocked.size}/${achievementIds.length}`,
+  );
+  lab.replace('[data-achievements]', achievementList(lab, unlocked));
+  lab.replace('[data-toast]', achievementToast(lab));
+}
+
+export function paintOutcomePending(lab: PaintedPaymentLab, pending: boolean) {
+  lab.dataset.outcomePending = pending ? 'true' : '';
+}
+
+export function paintStorageName(lab: PaintedPaymentLab) {
+  const input = lab.querySelector<HTMLInputElement>('[data-label=storage]');
+  if (input) input.value = lab.labels.storage;
+}
+
+export function paintShell(lab: PaintedPaymentLab) {
+  lab.innerHTML = labShell(lab);
+}
+
+export function paintStepCards(lab: PaintedPaymentLab) {
+  lab.element('[data-steps]').innerHTML = stepCards(lab);
 }

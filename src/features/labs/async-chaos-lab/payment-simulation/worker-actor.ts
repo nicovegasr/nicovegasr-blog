@@ -1,14 +1,16 @@
 import atlas from '@/shared/mascot/worker-reactions.webp?url';
 import walkingAtlas from '@/shared/mascot/worker-walk-atlas.webp?url';
+import type { DeepReadonly } from './deep-readonly';
 import type { SimulationState } from './engine';
+import type { RetryStage } from './lab-view';
 
-export type RetryStage = 'failure' | 'restart' | undefined;
+export const WORKER_RETURN_MILLISECONDS = 850;
 export type ActorState =
   'idle' | 'working' | 'saving' | 'skipping' | 'dead' | 'uncertain' | 'duplicate' | 'returning' | 'done';
 export type WorkerFrame = { state: ActorState; step: number; job: number | null };
 
 /** Presentation only: the actor cannot acknowledge work or advance the engine. */
-export function workerFrame(state: SimulationState, retry: RetryStage): WorkerFrame {
+export function workerFrame(state: DeepReadonly<SimulationState>, retry: RetryStage | undefined): WorkerFrame {
   const job = state.jobs[Math.max(0, state.active)]!;
   const step = Math.min(state.step, state.config.steps.length - 1);
   const frame = { step, job: state.active < 0 ? null : job.id };
@@ -73,7 +75,7 @@ export class WorkerActor {
     this.node.dataset.state = frame.state;
     this.node.dataset.paused = String(!playing);
     this.node.style.left = `${((frame.step + 0.5) / this.steps) * 100}%`;
-    const duration = frame.state === 'returning' ? 850 : Math.max(90, 430 / speed);
+    const duration = frame.state === 'returning' ? WORKER_RETURN_MILLISECONDS : Math.max(90, 430 / speed);
     this.node.style.setProperty('--lab-actor-travel', `${reduced ? 0 : duration}ms`);
     const pose = poses[frame.state];
     const setPose = (index: number) => {

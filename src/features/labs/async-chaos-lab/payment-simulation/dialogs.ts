@@ -1,5 +1,5 @@
 import { achievementCopy } from './achievements';
-import type { PaymentLabView } from './lab-view';
+import type { PaintedPaymentLab, PaymentLabView } from './lab-view';
 import { totals } from './engine';
 import { labFigure } from '../shared/figures';
 import { button } from '../shared/lab-ui';
@@ -144,4 +144,26 @@ export function outcomeScene(lab: PaymentLabView) {
     awards,
     actions: `${button(action, label).replace('<button ', '<button data-primary ')}${won ? lab.definition.wonOptionalAction(lab) : ''}${action !== 'dismiss' ? button('dismiss', lab.copy.reviewDiagram) : ''}`,
   });
+}
+
+export function closeOutcome(lab: PaintedPaymentLab) {
+  lab.querySelector<HTMLDialogElement>('[data-outcome]')?.close();
+}
+
+export function paintTutorial(lab: PaintedPaymentLab, introduction: boolean) {
+  paintDialog(lab, 'story', tutorialCall(lab, introduction));
+}
+
+export function paintOutcome(lab: PaintedPaymentLab) {
+  if (lab.state.phase === 'incident') paintDialog(lab, 'incident', incidentCall(lab));
+  else paintDialog(lab, isFatalOutcome(lab) ? 'loss' : 'win', outcomeScene(lab));
+}
+
+function paintDialog(lab: PaintedPaymentLab, tone: 'story' | 'incident' | 'loss' | 'win', html: string) {
+  const dialog = lab.element<HTMLDialogElement>('[data-outcome]');
+  dialog.dataset.tone = tone;
+  dialog.innerHTML = html;
+  if (!dialog.open) dialog.showModal();
+  if (tone !== 'story') dialog.scrollTop = 0;
+  dialog.querySelector<HTMLButtonElement>('[data-primary]')?.focus({ preventScroll: true });
 }

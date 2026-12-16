@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n/locale';
+import type { DeepReadonly } from './deep-readonly';
 import type { SimulationState } from './engine';
 import { paymentGuideCopy } from './guide-copy';
 
@@ -18,7 +19,7 @@ export type GuideTarget = 'storage' | 'identity' | 'charge' | 'provider' | 'step
 export type GuideContext = {
   locale: Locale;
   stage: GuideStage;
-  state: SimulationState;
+  state: DeepReadonly<SimulationState>;
   playing: boolean;
   api: string;
   worker: string;

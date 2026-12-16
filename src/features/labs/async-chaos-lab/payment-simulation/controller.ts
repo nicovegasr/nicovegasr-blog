@@ -1,17 +1,22 @@
-import { PLAYBACK_SPEEDS, TICK_MILLISECONDS, advance, continueAfterIncident, initialState, totals } from './engine';
+import { PLAYBACK_SPEEDS, TICK_MILLISECONDS, advance, continueAfterIncident, initialState } from './engine';
 import type { SimulationConfig, SimulationState } from './engine';
-import { cleanLabel, escapeHtml } from '../shared/text';
+import { cleanLabel } from '../shared/text';
 import type { Labels } from './labels';
-import { achievementIds } from './achievements';
 import { paymentCopy } from './copy';
-import { incidentCall, isFatalOutcome, outcomeScene, tutorialCall } from './dialogs';
-import { guidePanel } from './guide-panel';
+import { closeOutcome, paintOutcome, paintTutorial } from './dialogs';
+import { paintGuide, revealGuide } from './guide-panel';
 import type { PaymentLabDefinition } from './definition';
 import type { GuideStage } from './guide';
 import type { AchievementId } from './achievements';
-import { workerFrame, WorkerActor } from './worker-actor';
-import { achievementList, achievementToast, labShell, stepCards } from './markup';
-import { paintActiveJob, paintControls, paintJobs, paintNames, paintStatus, paintSteps } from './painter';
+import { WORKER_RETURN_MILLISECONDS, WorkerActor } from './worker-actor';
+import {
+  paintAchievements,
+  paintOutcomePending,
+  paintPaymentLab,
+  paintShell,
+  paintStepCards,
+  paintStorageName,
+} from './painter';
 import { labLocale } from '../shared/lab-ui';
 import type { PaymentLabSettings, PaymentLabView, RetryStage } from './lab-view';
 import { restoreAchievements, restoreLabels, saveAchievements, saveLabel } from './session';
@@ -71,7 +76,7 @@ export abstract class PaymentLab extends HTMLElement implements PaymentLabView, 
     this.labels = restoreLabels(this.defaults, this.definition.stepNamesKey, this.locale);
     this.unlocked = restoreAchievements();
     this.syncStorageName();
-    this.innerHTML = labShell(this);
+    paintShell(this);
     this.addEventListener('click', this.onClick);
     this.addEventListener('change', this.onChange);
     this.addEventListener('input', this.onInput);
@@ -83,14 +88,14 @@ export abstract class PaymentLab extends HTMLElement implements PaymentLabView, 
   }
   disconnectedCallback() {
     this.stop();
-    this.closeOutcome();
+    closeOutcome(this);
     this.removeEventListener('click', this.onClick);
     this.removeEventListener('change', this.onChange);
     this.removeEventListener('input', this.onInput);
     document.removeEventListener('visibilitychange', this.onVisibility);
   }
   buildSteps() {
-    this.element('[data-steps]').innerHTML = stepCards(this);
+    paintStepCards(this);
   }
   // Playback and user actions. This is the only layer that owns real timers.
   private onVisibility = () => {
@@ -104,15 +109,12 @@ export abstract class PaymentLab extends HTMLElement implements PaymentLabView, 
     clearTimeout(this.retryTimer);
     clearTimeout(this.outcomeTimer);
     this.outcomeTimer = undefined;
-    this.dataset.outcomePending = '';
+    paintOutcomePending(this, false);
     this.actor?.stop();
     this.timer = undefined;
     this.retryTimer = undefined;
     this.retryStage = undefined;
     this.playing = false;
-  }
-  private closeOutcome() {
-    this.querySelector<HTMLDialogElement>('[data-outcome]')?.close();
   }
   private start() {
     if (this.state.phase === 'incident' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -122,7 +124,7 @@ export abstract class PaymentLab extends HTMLElement implements PaymentLabView, 
     this.resumeProcessing();
   }
   private revealRetry() {
-    this.closeOutcome();
+    closeOutcome(this);
     this.stop();
     this.inspected = -1;
     this.retryStage = 'failure';
@@ -140,11 +142,11 @@ export abstract class PaymentLab extends HTMLElement implements PaymentLabView, 
       this.retryStage = 'restart';
       this.update();
       // The actor's journey back to station 01 occupies this playback delay.
-      this.retryTimer = setTimeout(() => this.resumeProcessing(), 850);
+      this.retryTimer = setTimeout(() => this.resumeProcessing(), WORKER_RETURN_MILLISECONDS);
     }, 1300);
   }
   private resumeProcessing() {
-    this.closeOutcome();
+    closeOutcome(this);
     this.stop();
     this.notices = [];
     if (this.state.phase === 'incident') this.state = continueAfterIncident(this.state);
@@ -169,7 +171,7 @@ export abstract class PaymentLab extends HTMLElement implements PaymentLabView, 
     }, TICK_MILLISECONDS / this.speed);
   }
   private reset() {
-    this.closeOutcome();
+    closeOutcome(this);
     this.stop();
     this.notices = [];
     this.state = initialState(this.config);
@@ -195,14 +197,8 @@ export abstract class PaymentLab extends HTMLElement implements PaymentLabView, 
       preventScroll: true,
     });
   }
-  /** On short screens the diagram and its explanation do not fit together; the explanation wins. */
-  private revealGuide(focus = true) {
-    const guide = this.element('[data-guide]');
-    guide.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    if (focus) guide.focus({ preventScroll: true });
-  }
   private leaveGuide() {
-    this.closeOutcome();
+    closeOutcome(this);
     this.stop();
     this.guide = 'off';
     if (this.backup) {
@@ -218,7 +214,7 @@ export abstract class PaymentLab extends HTMLElement implements PaymentLabView, 
     }
   }
   private finishGuide() {
-    this.closeOutcome();
+    closeOutcome(this);
     this.stop();
     this.guide = 'off';
     this.backup = undefined;
@@ -247,7 +243,7 @@ export abstract class PaymentLab extends HTMLElement implements PaymentLabView, 
     }
     if (action === 'guide') {
       if (this.guide === 'off') this.showTutorial();
-      else this.revealGuide();
+      else revealGuide(this);
     }
     if (action === 'guide-focus' && this.guideTarget) {
       const target = this.querySelector<HTMLElement>(this.guideTarget);
@@ -264,14 +260,14 @@ export abstract class PaymentLab extends HTMLElement implements PaymentLabView, 
       else this.leaveGuide();
     }
     if (action === 'guide-finish') this.finishGuide();
-    if (action === 'dismiss') this.closeOutcome();
+    if (action === 'dismiss') closeOutcome(this);
     if (action === 'toast-close') this.notices = [];
     if (action === 'lesson') {
-      this.closeOutcome();
+      closeOutcome(this);
       this.guide = this.definition.lessonStage(this);
     }
     this.update();
-    if (action === 'lesson') this.revealGuide();
+    if (action === 'lesson') revealGuide(this);
   };
   private onInput = (event: Event) => {
     const input = event.target as HTMLInputElement,
@@ -287,8 +283,7 @@ export abstract class PaymentLab extends HTMLElement implements PaymentLabView, 
   syncStorageName() {
     if (['Memoria RAM', 'RAM memory', 'Base de datos', 'Database'].includes(this.labels.storage))
       this.labels.storage = this.config.storage === 'ram' ? this.copy.ramMemory : this.copy.database;
-    const input = this.querySelector<HTMLInputElement>('[data-label=storage]');
-    if (input) input.value = this.labels.storage;
+    paintStorageName(this);
   }
   private onChange = (event: Event) => {
     const input = event.target as HTMLInputElement | HTMLSelectElement,
@@ -304,67 +299,10 @@ export abstract class PaymentLab extends HTMLElement implements PaymentLabView, 
     node.innerHTML = html;
     return true;
   }
-  private renderGuide() {
-    for (const node of this.querySelectorAll('[data-guide-focus]')) {
-      node.removeAttribute('data-guide-focus');
-      node.removeAttribute('aria-describedby');
-    }
-    this.guideTarget = '';
-    if (this.guide === 'off') {
-      this.replace('[data-guide]', '');
-      return;
-    }
-    const beat = this.definition.guideBeat({
-      locale: this.locale,
-      stage: this.guide,
-      state: this.state,
-      playing: this.playing,
-      worker: this.name('worker'),
-      api: this.name('api'),
-      job: this.job(Math.max(0, this.state.active)),
-      chargeStep: this.step(1),
-      lastStep: this.step(this.config.steps.length - 1),
-      steps: this.config.steps.map((_, index) => this.step(index)),
-    });
-    const targets = {
-      storage: '[data-setting=storage]',
-      identity: '[data-setting=protect]',
-      charge: '[data-setting="remember-1"]',
-      steps: '[data-setting^="remember-"]:not(:checked)',
-    };
-    if (beat.target) {
-      this.guideTarget =
-        beat.target === 'provider'
-          ? `[data-setting="provider-${this.guide === 'email' ? this.config.steps.length - 1 : this.state.step}"]`
-          : targets[beat.target];
-      const node = this.querySelector<HTMLElement>(this.guideTarget);
-      node?.closest<HTMLElement>('[popover]')?.showPopover();
-      node?.setAttribute('data-guide-focus', 'true');
-      node?.setAttribute('aria-describedby', 'lab-guide-task');
-    }
-    const changed = this.replace('[data-guide]', guidePanel(this, beat));
-    if (changed) this.revealGuide(false);
-  }
   private showTutorial(introduction = false) {
     this.stop();
-    this.closeOutcome();
-    const dialog = this.element<HTMLDialogElement>('[data-outcome]');
-    dialog.dataset.tone = 'story';
-    dialog.innerHTML = tutorialCall(this, introduction);
-    dialog.showModal();
-    dialog.querySelector<HTMLButtonElement>('[data-primary]')?.focus({
-      preventScroll: true,
-    });
-  }
-  private renderIncident() {
-    const dialog = this.element<HTMLDialogElement>('[data-outcome]');
-    dialog.dataset.tone = 'incident';
-    dialog.innerHTML = incidentCall(this);
-    if (!dialog.open) dialog.showModal();
-    dialog.scrollTop = 0;
-    dialog.querySelector<HTMLButtonElement>('[data-primary]')?.focus({
-      preventScroll: true,
-    });
+    closeOutcome(this);
+    paintTutorial(this, introduction);
   }
   private outcomeKey() {
     return `${this.runId}:${this.state.phase}:${this.state.tick}`;
@@ -376,28 +314,17 @@ export abstract class PaymentLab extends HTMLElement implements PaymentLabView, 
     if (this.lastOutcome === key || this.outcomeTimer || this.retryStage) return;
     if (!revealed && state.phase !== 'won' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       // Let the character react before a dialog obscures the worker stage.
-      this.dataset.outcomePending = 'true';
+      paintOutcomePending(this, true);
       this.outcomeTimer = setTimeout(() => {
         this.outcomeTimer = undefined;
-        this.dataset.outcomePending = '';
+        paintOutcomePending(this, false);
         if (!this.isConnected || this.outcomeKey() !== key || this.retryStage) return;
         this.renderOutcome(true);
       }, 700);
       return;
     }
     this.lastOutcome = key;
-    if (state.phase === 'incident') {
-      this.renderIncident();
-      return;
-    }
-    const dialog = this.element<HTMLDialogElement>('[data-outcome]');
-    dialog.dataset.tone = isFatalOutcome(this) ? 'loss' : 'win';
-    dialog.innerHTML = outcomeScene(this);
-    if (!dialog.open) dialog.showModal();
-    dialog.scrollTop = 0;
-    dialog.querySelector<HTMLButtonElement>('[data-primary]')?.focus({
-      preventScroll: true,
-    });
+    paintOutcome(this);
   }
   private award(id: AchievementId) {
     if (this.unlocked.has(id)) return;
@@ -407,76 +334,14 @@ export abstract class PaymentLab extends HTMLElement implements PaymentLabView, 
   }
   private checkAchievements() {
     for (const id of this.definition.earnedAchievements(this.state)) this.award(id);
-    this.replace(
-      '[data-achievement-summary]',
-      `✦ ${this.copy.sessionAchievements} · ${this.unlocked.size}/${achievementIds.length}`,
-    );
-    this.replace('[data-achievements]', achievementList(this, this.unlocked));
-    this.replace('[data-toast]', achievementToast(this));
+    paintAchievements(this, this.unlocked);
   }
-  private renderMetrics() {
-    const counts = totals(this.state);
-    this.replace(
-      '[data-results]',
-      /* HTML */ `<span><b>${counts.done}</b> ${this.copy.completedCount}</span
-        ><span><b>${counts.lost}</b> ${this.copy.lostCount}</span>${this.definition.metrics(this)}`,
-    );
-  }
-  // Paint the current engine snapshot. Animation and DOM state cannot commit work.
   private update() {
-    paintStatus(this);
-    paintControls(this);
-    paintNames(this);
-    paintJobs(this);
-    this.definition.paintSystem(this);
-    paintActiveJob(this);
-    paintSteps(this);
-    this.renderActor();
-    const [title, text] = this.definition.feedback(this);
-    this.replace(
-      '[data-feedback]',
-      /* HTML */ `<strong>${escapeHtml(title)}</strong>
-        <p>${text}</p>`,
-    );
-    this.renderMetrics();
+    paintPaymentLab(this, this.actor);
     this.checkAchievements();
     // Closing a dialog restores focus to its opener, which scrolls; reveal the guide afterwards.
     this.renderOutcome();
-    this.renderGuide();
-  }
-  private renderActor() {
-    const frame = workerFrame(this.state, this.retryStage);
-    this.actor?.render(
-      frame,
-      this.speed,
-      this.playing || !!this.retryStage,
-      matchMedia('(prefers-reduced-motion: reduce)').matches,
-    );
-    this.element('[data-worker-journey]').dataset.actorState = frame.state;
-    for (let index = 0; index < this.config.steps.length; index++) {
-      const station = this.element(`[data-actor-station="${index}"]`);
-      station.classList.toggle('is-current', index === frame.step);
-      const progress = this.state.jobs[Math.max(0, this.state.active)]!.steps[index]!;
-      station.classList.toggle(
-        'is-finished',
-        progress.effects > 0 && !(frame.state === 'uncertain' && index === frame.step),
-      );
-    }
-    const caption: Record<typeof frame.state, string> = {
-      idle: this.copy.workerReadyWaitingForPayment,
-      working: this.copy.numberedStep(frame.step + 1, this.step(frame.step)),
-      saving: this.copy.savingThisStepsCheckpoint,
-      skipping: this.copy.stepSavedSkippingIt(frame.step + 1),
-      dead: this.copy.workerCrashedEarlierEffectsRemain,
-      uncertain: this.copy.stillAliveWaitingForConfirmation,
-      duplicate: this.copy.sameIdProducedTwoEffects,
-      returning: ['activation-failed', 'worker-retry'].includes(this.state.incident)
-        ? this.copy.newWorkerSamePaymentBackToStart
-        : this.copy.sameWorkerSamePaymentBackToStart,
-      done: this.copy.paymentCompleteWorkDelivered,
-    };
-    this.element('[data-actor-caption]').textContent =
-      `${!this.playing && !this.retryStage && this.state.phase === 'running' ? this.copy.paused : ''}${caption[frame.state]}`;
+    this.guideTarget = paintGuide(this);
   }
 }
 export function definePaymentLab(definition: PaymentLabDefinition) {
