@@ -138,5 +138,22 @@ Use the Node.js version and startup commands documented in the root README. For 
    ```
 
 5. After route or page-composition changes, inspect the generated ES/EN HTML and verify links and selected content. After visual changes, inspect desktop and mobile layouts; a passing build does not establish visual quality.
+6. Before pushing, ask for an independent review of the branch (Codex, read-only) and fix or answer each finding:
+
+   ```bash
+   codex exec -s read-only "Audit git diff origin/main..HEAD for correctness bugs and regressions …"
+   ```
+
+### Rules learned the hard way
+
+Each one comes from a bug that reached `main` or a test that could not catch it.
+
+- **One source for each value.** A number that appears in two files (TS and Astro, scene and CSS, code and test) drifts apart without failing. Export it from the code that owns it and read it everywhere else; tests derive their inputs from those exports instead of copying numbers. Example: `contactAt()` and `scrollShareAt()` in the camp trail.
+- **A refactor proves the page did not change.** For a change that should not alter the look, run `npm run test:visual:baseline` on `main`, then `npm run test:visual` on the branch: every screenshot must match pixel for pixel. The camp trail also keeps a golden of its frames (`trail-frame.golden.test.ts`); update it only for an intended change to the drawing, and say why in the commit.
+- **Test outcomes by playing them.** A rule, an achievement or a result is tested by running the real simulation or scene to it, never by building the finished state by hand: the "No rework" achievement could not be won, and its test, which set `skipped: 5, wasted: 0` itself, passed anyway.
+- **Names that bind code to markup are checked.** The camp trail's markup and frame meet only by name; `binding-contract.test.ts` fails when a bound name is not painted, a painted name is not bound, or an event does not exist. Any new name-based binding gets the same kind of check.
+- **Test behaviour, not styling.** Pixel offsets, underline widths and animation details belong to the visual check above, not to assertions that break on every design change. A test that rebuilds a formula from the code it tests proves nothing.
+- **Measure before optimising.** Measure the cost first (a whole trail frame takes about 0.02 ms) and optimise what the measurement shows, such as an animation loop that never sleeps.
+- **The home trail and the labs are feature-frozen** until each lab's achievements are tested by playing them and its controller no longer mixes state with the DOM: new work there is fixes and these refactors.
 
 See the [visual guide](../design/styleguide.md). Before creating or editing graphical assets, read the image guide in the private studio repository (`images/images-styles.md`).
