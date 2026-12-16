@@ -1,9 +1,7 @@
 import { localeFrom } from '@/i18n/locale';
 import { recordAttempt, type Attempt } from './attempts';
-import { renderBriefing } from './briefing';
 import { CHALLENGES, INCIDENT_WARNING, requestedChallengeId, starsFor, type Challenge } from './challenges';
 import { CoachOverlay, type Coach } from './coach-overlay';
-import { renderCode } from './code-view';
 import { tutorial } from './tutorial';
 import {
   advance,
@@ -11,7 +9,6 @@ import {
   isComplete,
   isOver,
   isReadCard,
-  listMegabytes,
   outcomeOf,
   startRun,
   type BatchSize,
@@ -20,16 +17,16 @@ import {
   type Incident,
   type RunState,
 } from './engine';
-import { renderHud } from './hud-view';
 import { labTextFor, type LabText } from './lab-text';
 import { loadProgress, loadSeenTips, recordRun, saveSeenTips, type Progress } from './progress';
-import { renderLiveObjectives, renderResult } from './result-view';
+import { Exit137View } from './lab-view';
 import { StageAnimator } from './stage-animator';
 
 const STEPS_PER_SECOND = 30;
 
 class Exit137Lab extends HTMLElement {
   private text: LabText = labTextFor('es');
+  private view!: Exit137View;
   private challenge: Challenge = CHALLENGES[0]!;
   private build: Build = { read: null, write: null };
   private batchSize: BatchSize = 1_000;
@@ -49,11 +46,12 @@ class Exit137Lab extends HTMLElement {
 
   connectedCallback() {
     this.text = labTextFor(localeFrom(this.dataset.locale));
+    this.view = new Exit137View(this, this.text);
     this.progress = loadProgress();
     this.seen = loadSeenTips();
     this.listen();
-    this.fitToScreen();
-    window.addEventListener('resize', this.fitToScreen);
+    this.view.fitToScreen();
+    window.addEventListener('resize', this.view.fitToScreen);
 
     // Every visit starts over at the challenge in the link, or challenge 1; the stars won stay.
     this.selectChallenge(requestedChallengeId(window.location.search));
@@ -64,7 +62,7 @@ class Exit137Lab extends HTMLElement {
   disconnectedCallback() {
     cancelAnimationFrame(this.frame);
     window.removeEventListener('resize', this.coach.place);
-    window.removeEventListener('resize', this.fitToScreen);
+    window.removeEventListener('resize', this.view.fitToScreen);
   }
 
   private listen() {
@@ -74,15 +72,15 @@ class Exit137Lab extends HTMLElement {
     this.querySelectorAll<HTMLElement>('[data-card]').forEach((element) => {
       const card = element.dataset.card as Card;
       element.querySelector('[data-place]')!.addEventListener('click', () => this.place(card));
-      element.querySelector('[data-flip]')!.addEventListener('click', () => element.classList.toggle('is-flipped'));
+      element.querySelector('[data-flip]')!.addEventListener('click', () => this.view.flipCard(element));
       element.addEventListener('dragstart', (event) => {
         this.draggedCard = card;
         event.dataTransfer?.setData('text/plain', card);
-        this.one('[data-code-panel]').classList.add('is-dragging', isReadCard(card) ? 'drags-read' : 'drags-write');
+        this.view.showDrag(isReadCard(card) ? 'drags-read' : 'drags-write');
       });
       element.addEventListener('dragend', () => {
         this.draggedCard = null;
-        this.one('[data-code-panel]').classList.remove('is-dragging', 'drags-read', 'drags-write');
+        this.view.clearDrag();
       });
     });
     const codePanel = this.one('[data-code-panel]');
@@ -115,15 +113,6 @@ class Exit137Lab extends HTMLElement {
     this.addEventListener('scroll', this.coach.follow, true);
   }
 
-  /** The game takes the screen under the site navigation, and the page opens on it. */
-  private fitToScreen = () => {
-    const navigation = document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 0;
-    this.style.setProperty('--oom-nav', `${navigation}px`);
-    const game = this.one('[data-game]');
-    const top = game.getBoundingClientRect().top + window.scrollY - navigation - 8;
-    if (window.scrollY < top + 40 && window.matchMedia('(min-width: 901px)').matches) window.scrollTo({ top });
-  };
-
   private one<Type extends Element = HTMLElement>(selector: string): Type {
     return this.querySelector<Type>(selector)!;
   }
@@ -149,24 +138,15 @@ class Exit137Lab extends HTMLElement {
     this.challenge = challenge;
     this.build = { read: null, write: null };
     this.stop();
-    this.renderHud();
-    this.renderCards();
-    this.renderScript();
+    this.view.renderHud(this.challenge, this.progress);
+    this.view.renderCards(this.challenge, this.build, this.progress, !this.canEdit);
+    this.view.renderScript(this.build, this.batchSize, this.canEdit);
     // Entering a challenge always starts it from scratch, on its sheet.
-    this.showBriefing();
-  }
-
-  /** Before playing a challenge: what it asks, how big it is, what wins each star. */
-  private showBriefing() {
-    if (this.tutorialIndex !== null) return;
-    const sheet = this.one('[data-briefing]');
-    renderBriefing(this.text, sheet, this.challenge);
-    sheet.hidden = false;
-    this.one<HTMLButtonElement>('[data-briefing-start]').focus({ preventScroll: true });
+    if (this.tutorialIndex === null) this.view.showBriefing(this.challenge);
   }
 
   private closeBriefing() {
-    this.one('[data-briefing]').hidden = true;
+    this.view.hideBriefing();
     if (!this.seen.has('tutorial') && this.challenge.id === 1) this.startTutorial();
     else this.offerNewCardTip();
   }
@@ -192,9 +172,9 @@ class Exit137Lab extends HTMLElement {
   }
 
   private afterBuildChange() {
-    this.renderCards();
-    this.renderScript();
-    this.renderStage(null);
+    this.view.renderCards(this.challenge, this.build, this.progress, !this.canEdit);
+    this.view.renderScript(this.build, this.batchSize, this.canEdit);
+    this.view.renderStage(this.challenge, this.build, null);
     this.advanceTutorial();
   }
 
@@ -204,40 +184,7 @@ class Exit137Lab extends HTMLElement {
     const next = BATCH_SIZES[Math.max(0, Math.min(BATCH_SIZES.length - 1, index))];
     if (next === undefined || next === this.batchSize) return;
     this.batchSize = next;
-    this.renderScript();
-  }
-
-  private renderHud() {
-    renderHud(this.text, this, this.challenge, this.progress);
-  }
-
-  private renderCards() {
-    const running = !this.canEdit;
-    this.querySelectorAll<HTMLElement>('[data-card]').forEach((element) => {
-      const card = element.dataset.card as Card;
-      element.hidden = !this.challenge.cards.includes(card);
-      element.classList.toggle('is-placed', this.build.read === card || this.build.write === card);
-      element.classList.toggle(
-        'is-new',
-        this.challenge.id > 1 && this.challenge.newCards.includes(card) && !this.progress.survived[this.challenge.id],
-      );
-      element.classList.toggle('is-locked', running);
-      if (!this.challenge.cards.includes(card)) element.classList.remove('is-flipped');
-      element.draggable = !running;
-      element.querySelector<HTMLButtonElement>('[data-place]')!.disabled = running;
-    });
-    this.querySelectorAll<HTMLElement>('[data-group]').forEach((group) => {
-      const visibleCards = group.querySelectorAll('[data-card]:not([hidden])').length;
-      group.hidden = visibleCards === 0;
-      group.style.flexGrow = String(visibleCards);
-    });
-    const run = this.one<HTMLButtonElement>('[data-run]');
-    run.disabled = !isComplete(this.build);
-    run.textContent = isComplete(this.build) ? this.text.copy.controls.run : this.text.copy.controls.completeTheCode;
-  }
-
-  private renderScript() {
-    renderCode(this.text.copy, this.one('[data-code]'), this.build, this.batchSize, this.canEdit);
+    this.view.renderScript(this.build, this.batchSize, this.canEdit);
   }
 
   // ── Running ─────────────────────────────────────────────────────────
@@ -251,12 +198,12 @@ class Exit137Lab extends HTMLElement {
     this.warnedIncidents.clear();
     this.resetStage();
     if (build.read === 'load-all') this.animator.walkToShelf();
-    this.one('[data-stage]').classList.toggle('is-streaming', build.read === 'cursor');
-    this.setRunControls(true);
-    this.renderCards();
-    this.renderScript();
+    this.view.setStreaming(build.read === 'cursor');
+    this.view.setRunControls(true);
+    this.view.renderCards(this.challenge, this.build, this.progress, !this.canEdit);
+    this.view.renderScript(this.build, this.batchSize, this.canEdit);
     if (this.tutorialIndex !== null && tutorial[this.tutorialIndex]?.until === 'run') this.endTutorial();
-    if (this.isNarrow) this.one('[data-stage]').scrollIntoView({ block: 'center', behavior: 'instant' });
+    if (this.isNarrow) this.view.scrollToStage();
     if (this.reducedMotion) {
       let run = this.run;
       while (!isOver(run)) run = advance(run, this.batchSize);
@@ -268,25 +215,15 @@ class Exit137Lab extends HTMLElement {
   private stop() {
     this.run = null;
     this.paused = false;
-    this.setRunControls(false);
+    this.view.setRunControls(false);
     this.resetStage();
-    this.renderCards();
-    this.renderScript();
+    this.view.renderCards(this.challenge, this.build, this.progress, !this.canEdit);
+    this.view.renderScript(this.build, this.batchSize, this.canEdit);
   }
 
   private setPaused(paused: boolean) {
     this.paused = paused;
-    this.one('[data-pause]').textContent = paused ? this.text.copy.controls.resume : this.text.copy.controls.pause;
-    this.one('[data-stage]').classList.toggle('is-paused', paused);
-  }
-
-  private setRunControls(running: boolean) {
-    this.one('[data-run]').hidden = running;
-    this.one('[data-pause]').hidden = !running;
-    this.one('[data-stop]').hidden = !running;
-    this.one('[data-progress]').hidden = !running;
-    this.one('[data-pause]').textContent = this.text.copy.controls.pause;
-    this.one('[data-result]').hidden = true;
+    this.view.setPaused(paused);
   }
 
   private tick = (now: number) => {
@@ -301,7 +238,7 @@ class Exit137Lab extends HTMLElement {
         this.animator.react(run);
       }
       this.run = run;
-      this.renderStage(run);
+      this.view.renderStage(this.challenge, this.build, run);
       this.warnAboutIncidents(run);
       if (isOver(run)) this.finish();
     }
@@ -314,17 +251,10 @@ class Exit137Lab extends HTMLElement {
     const upcoming = run.scenario.incidents.find(
       (incident) => progress >= incident.from - INCIDENT_WARNING && progress < incident.from,
     );
-    const banner = this.one('[data-incident]');
     if (run.incident !== null && !isOver(run)) {
-      banner.hidden = false;
-      banner.className = 'oom-incident is-active';
-      this.one('[data-incident-title]').textContent = this.text.copy.incidents[run.incident.kind].title;
-      this.one('[data-incident-text]').textContent = this.text.copy.incidents[run.incident.kind].text;
+      this.view.renderIncident(run.incident.kind, true);
     } else if (upcoming !== undefined && !isOver(run)) {
-      banner.hidden = false;
-      banner.className = 'oom-incident is-warning';
-      this.one('[data-incident-title]').textContent = this.text.copy.controls.attention;
-      this.one('[data-incident-text]').textContent = this.text.copy.incidents[upcoming.kind].warning;
+      this.view.renderIncident(upcoming.kind, false);
       if (!this.warnedIncidents.has(upcoming)) {
         this.warnedIncidents.add(upcoming);
         this.animator.surprise();
@@ -337,7 +267,7 @@ class Exit137Lab extends HTMLElement {
         });
       }
     } else {
-      banner.hidden = true;
+      this.view.renderIncident(undefined, false);
     }
   }
 
@@ -348,11 +278,8 @@ class Exit137Lab extends HTMLElement {
     const outcome = outcomeOf(run);
     const stars = starsFor(this.challenge, outcome);
     const survived = outcome.killedBy === null;
-    this.renderStage(run);
-    this.one('[data-incident]').hidden = true;
-    const stage = this.one('[data-stage]');
-    stage.classList.remove('is-streaming', 'is-loading');
-    stage.classList.add(survived ? 'is-done' : 'is-killed');
+    this.view.renderStage(this.challenge, this.build, run);
+    this.view.finishStage(survived);
     this.animator.stopWalking();
     if (survived) this.animator.confetti();
     else this.animator.burst();
@@ -365,20 +292,14 @@ class Exit137Lab extends HTMLElement {
       outcome,
     });
     this.attempts.set(this.challenge.id, attempts);
-    this.renderHud();
-    renderLiveObjectives(this.text, this, this.challenge, run);
-    this.one('[data-progress]').hidden = true;
-    this.one('[data-pause]').hidden = true;
-    this.one('[data-stop]').hidden = true;
+    this.view.renderHud(this.challenge, this.progress);
+    this.view.finishControls(this.challenge, run);
 
     window.setTimeout(
       () => {
         if (this.run !== run) return;
         const hasNext = CHALLENGES.some(({ id }) => id === this.challenge.id + 1);
-        renderResult(this.text, this, { challenge: this.challenge, build, outcome, stars, attempts, hasNext });
-        const result = this.one('[data-result]');
-        result.hidden = false;
-        if (this.isNarrow) result.scrollIntoView({ block: 'start', behavior: 'instant' });
+        this.view.showResult({ challenge: this.challenge, build, outcome, stars, attempts, hasNext }, this.isNarrow);
       },
       this.reducedMotion ? 0 : 1_300,
     );
@@ -387,42 +308,10 @@ class Exit137Lab extends HTMLElement {
   // ── Stage ───────────────────────────────────────────────────────────
 
   private resetStage() {
-    this.one('[data-stage]').classList.remove('is-killed', 'is-done', 'is-streaming', 'is-loading', 'is-paused');
-    this.one('[data-incident]').hidden = true;
+    this.view.resetStage();
     this.animator.reset();
-    this.renderStage(null);
+    this.view.renderStage(this.challenge, this.build, null);
     this.animator.animate(0, null);
-  }
-
-  private renderStage(run: RunState | null) {
-    const { scenario } = this.challenge;
-    const limit = scenario.memoryLimitMegabytes;
-    const megabytes = run?.megabytes ?? (isComplete(this.build) ? 150 : 0);
-    const share = Math.min(1, megabytes / limit);
-    const squeeze = run?.incident?.kind === 'memory-squeeze' ? run.incident.amount / limit : 0;
-    this.one('[data-memory-fill]').style.width = `${share * 100}%`;
-    this.one('[data-memory-squeeze]').style.width = `${squeeze * 100}%`;
-    this.one('[data-memory-label]').textContent =
-      `${this.text.format.megabytes(megabytes)} / ${this.text.format.megabytes(limit - squeeze * limit)}`;
-    const effectiveShare = Math.min(1, megabytes / (limit * (1 - squeeze)));
-    const memory = this.one('[data-memory]');
-    memory.classList.toggle('is-warm', effectiveShare > 0.6);
-    memory.classList.toggle('is-danger', effectiveShare > 0.85);
-    const hero = this.one('[data-hero]');
-    hero.style.setProperty('--fill', String(effectiveShare));
-    hero.classList.toggle('is-warm', effectiveShare > 0.6);
-    hero.classList.toggle('is-danger', effectiveShare > 0.85);
-    this.one('[data-stage]').classList.toggle('is-loading', run?.phase === 'loading');
-    this.one('[data-rows]').style.height = `${this.logsLeft(run) * 100}%`;
-    renderLiveObjectives(this.text, this, this.challenge, run);
-    this.one('[data-progress] i').style.width = `${run === null ? 0 : (run.step / scenario.steps) * 100}%`;
-  }
-
-  /** Share of the logs still on the shelf. A list too big to fit barely makes a dent before dying. */
-  private logsLeft(run: RunState | null) {
-    if (run === null) return 1;
-    if (run.build.read === 'load-all') return 1 - Math.min(1, run.loadedMegabytes / listMegabytes(run.scenario));
-    return 1 - run.logsAnalyzed / run.scenario.logs;
   }
 
   // ── Tutorial and tips ───────────────────────────────────────────────
@@ -430,7 +319,7 @@ class Exit137Lab extends HTMLElement {
   private startTutorial() {
     this.coach.hide();
     // The tutorial plays on challenge 1, so its sheet is not needed on top.
-    this.one('[data-briefing]').hidden = true;
+    this.view.hideBriefing();
     // Always from an empty method: the tutorial points at the holes. Set first, so no sheet opens.
     this.tutorialIndex = 0;
     this.selectChallenge(1);
