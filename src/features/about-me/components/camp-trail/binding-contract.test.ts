@@ -1,12 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { aboutMeCopy } from '@/features/about-me/copy';
-import { findContributions } from '@/features/about-me/contributions';
-import { findSkillAreas } from '@/features/about-me/skills';
-import type { TimelineEntry } from '@/features/about-me/timeline-entry';
 import { LOCALES } from '@/i18n/locale';
-import { buildTrailContent } from './trail-content';
+import { NO_ACTIONS, testTrailContent } from './trail-content.fixture';
 import { trailFrame } from './scene/trail-frame';
 import { advance, initialTrailState, stokeFire, throwStoneAt, toggleDesk, type Bindings } from './scene/trail-state';
 import { trailLength } from './scene/trail-timeline';
@@ -59,24 +55,6 @@ const uses: Use[] = sources.flatMap(({ file, text }) => [
 
 const matcher = (path: string) => new RegExp(`^${path.replace(/\./g, '\\.').replace(/\$\{[^}]*\}/g, '[^.]+')}$`);
 
-const entry = (year: number, organization: string): TimelineEntry => ({
-  slug: organization.toLowerCase(),
-  locale: 'es',
-  title: `Title ${year}`,
-  place: 'Tenerife',
-  organization,
-  organizationUrl: `https://${organization.toLowerCase()}.example/`,
-  organizationLogo: `/images/${organization.toLowerCase()}.webp`,
-  role: undefined,
-  sector: undefined,
-  startDate: new Date(Date.UTC(year, 0, 1)),
-  endDate: undefined,
-  summary: `Summary ${year}`,
-  documentLabel: 'Document',
-  documentUrl: '/document.pdf',
-});
-
-const noActions = { stokeFire: () => undefined, throwStoneAt: () => undefined, toggleDesk: () => undefined };
 const camps = {
   calm: initialTrailState(),
   rain: Array.from({ length: 9 }).reduce(stokeFire, initialTrailState()),
@@ -87,16 +65,10 @@ const camps = {
 /** Every frame of the trail, a few times a second, in both languages, with and without GitHub. */
 const frames: Bindings[] = LOCALES.flatMap((locale) =>
   [false, true].flatMap((hasGitHub) => {
-    const content = buildTrailContent({
-      copy: aboutMeCopy(locale),
-      contributions: findContributions(locale),
-      timeline: [entry(2019, 'One'), entry(2023, 'Two'), entry(2024, 'Three'), entry(2026, 'Four')],
-      skills: findSkillAreas(locale),
-      hasGitHub,
-    });
+    const content = testTrailContent(locale, hasGitHub);
     return Object.values(camps).flatMap((camp) =>
       Array.from({ length: trailLength(hasGitHub) * 4 + 1 }, (_, step) =>
-        trailFrame({ ...camp, T: step / 4, clock: 3 + step / 7 }, content, 'hola', noActions),
+        trailFrame({ ...camp, T: step / 4, clock: 3 + step / 7 }, content, 'hola', NO_ACTIONS),
       ),
     );
   }),

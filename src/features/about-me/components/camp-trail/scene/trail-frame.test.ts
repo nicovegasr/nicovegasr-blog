@@ -1,47 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { aboutMeCopy } from '@/features/about-me/copy';
-import { findContributions } from '@/features/about-me/contributions';
 import { findSkillAreas } from '@/features/about-me/skills';
-import type { TimelineEntry } from '@/features/about-me/timeline-entry';
 import { LOCALES, type Locale } from '@/i18n/locale';
-import { buildTrailContent } from '@/features/about-me/components/camp-trail/trail-content';
+import { NO_ACTIONS, testTrailContent } from '../trail-content.fixture';
 import { trailFrame } from './trail-frame';
 import { initialTrailState } from './trail-state';
 import { TRAIL, githubStart, moorStationsEnd, trailLength } from './trail-timeline';
 
-const entry = (year: number, organization: string): TimelineEntry => ({
-  slug: organization.toLowerCase(),
-  locale: 'es',
-  title: `Title ${year}`,
-  place: 'Tenerife',
-  organization,
-  organizationUrl: `https://${organization.toLowerCase()}.example/`,
-  organizationLogo: `/images/${organization.toLowerCase()}.webp`,
-  role: undefined,
-  sector: undefined,
-  startDate: new Date(Date.UTC(year, 0, 1)),
-  endDate: undefined,
-  summary: `Summary ${year}`,
-  documentLabel: undefined,
-  documentUrl: undefined,
-});
-
-const contentFor = (locale: Locale, hasGitHub = true) =>
-  buildTrailContent({
-    copy: aboutMeCopy(locale),
-    contributions: findContributions(locale),
-    timeline: [entry(2019, 'One'), entry(2023, 'Two'), entry(2024, 'Three'), entry(2026, 'Four')],
-    skills: findSkillAreas(locale),
-    hasGitHub,
-  });
-
-const noActions = { stokeFire: () => undefined, throwStoneAt: () => undefined, toggleDesk: () => undefined };
 const frameAt = (T: number, locale: Locale = 'es', hasGitHub = true) =>
-  trailFrame({ ...initialTrailState(), T, clock: 2 }, contentFor(locale, hasGitHub), 'hola', noActions);
+  trailFrame({ ...initialTrailState(), T, clock: 2 }, testTrailContent(locale, hasGitHub), 'hola', NO_ACTIONS);
 
 describe('the trail content', () => {
   it.each(LOCALES)('has the stops the scene is drawn for in %s', (locale) => {
-    const content = contentFor(locale);
+    const content = testTrailContent(locale);
     expect(content.contributions).toHaveLength(5);
     expect(content.skills).toHaveLength(6);
     expect(content.stages).toHaveLength(5);
