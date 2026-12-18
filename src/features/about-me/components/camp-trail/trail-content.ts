@@ -18,6 +18,8 @@ export type Milestone = {
  */
 export type TrailContent = {
   readonly greetings: AboutMeCopy['greetings'];
+  /** What the mascot mutters from the tent at each knock. */
+  readonly grumbles: AboutMeCopy['grumbles'];
   readonly stages: readonly string[];
   readonly titles: {
     readonly contributions: string;
@@ -55,6 +57,7 @@ export const buildTrailContent = (input: {
   readonly hasGitHub: boolean;
 }): TrailContent => ({
   greetings: input.copy.greetings,
+  grumbles: input.copy.grumbles,
   stages: input.copy.stages,
   titles: {
     contributions: input.copy.contributionsTitle,

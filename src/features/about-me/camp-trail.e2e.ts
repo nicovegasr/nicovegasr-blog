@@ -103,14 +103,14 @@ test('waking the wolf unlocks an achievement that the header keeps for the next 
   await page.goto('/');
   await expect(page.locator('[data-camp-trail]')).toHaveClass(/is-ready/);
   const badge = page.getByRole('banner').getByRole('button', { name: /Logros/ });
-  await expect(badge).toContainText('0/11');
+  await expect(badge).toContainText('0/12');
 
   await page.locator('[data-on="click:hit0"]').click({ force: true });
   await expect(page.getByRole('status')).toContainText('Observador');
-  await expect(badge).toContainText('1/11');
+  await expect(badge).toContainText('1/12');
 
   await page.reload();
-  await expect(badge).toContainText('1/11');
+  await expect(badge).toContainText('1/12');
   await badge.click();
   const panel = page.getByRole('region', { name: 'Logros' });
   await expect(panel).toBeVisible();

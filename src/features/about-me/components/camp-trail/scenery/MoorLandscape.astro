@@ -39,6 +39,28 @@ const { copy } = Astro.props;
       <g fill="#e2ddd3">
         <path d="M200 700 q14 -16 28 0 z M620 704 q18 -20 36 0 z M1020 698 q12 -14 24 0 z M1460 704 q18 -20 36 0 z M1900 700 q14 -16 28 0 z M2340 704 q18 -20 36 0 z"></path>
       </g>
+      <g class="puddles" data-s="wetS">
+        <g transform="translate(620 604)">
+          <ellipse rx="30" ry="5"></ellipse>
+          <circle class="ripple" r="11" style="animation-delay:0.00s"></circle>
+        </g>
+        <g transform="translate(1430 604)">
+          <ellipse rx="42" ry="5"></ellipse>
+          <circle class="ripple" r="11" style="animation-delay:0.87s"></circle>
+        </g>
+        <g transform="translate(2240 604)">
+          <ellipse rx="30" ry="5"></ellipse>
+          <circle class="ripple" r="11" style="animation-delay:0.34s"></circle>
+        </g>
+        <g transform="translate(3020 604)">
+          <ellipse rx="42" ry="5"></ellipse>
+          <circle class="ripple" r="11" style="animation-delay:1.21s"></circle>
+        </g>
+        <g transform="translate(3720 604)">
+          <ellipse rx="30" ry="5"></ellipse>
+          <circle class="ripple" r="11" style="animation-delay:0.68s"></circle>
+        </g>
+      </g>
       <path d="M2750 586 V500" stroke-width="2.5"></path>
       <path d="M2750 502 L2798 516 L2750 530 Z" fill="#d8ff3e"></path>
     </svg>
@@ -55,6 +77,22 @@ const { copy } = Astro.props;
 </div>
 
 <style>
+  /* Only while it rains (scene/trail-frame.ts). */
+  .puddles {
+    opacity: 0;
+    transition: opacity 1.2s;
+    fill: rgb(150 180 210 / 0.35);
+    stroke: rgb(90 120 150 / 0.4);
+    stroke-width: 1.5;
+  }
+
+  .ripple {
+    fill: none;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ct-puddle-ripple 1.4s ease-out infinite;
+  }
+
   .scene {
     position: absolute;
     inset: 0;

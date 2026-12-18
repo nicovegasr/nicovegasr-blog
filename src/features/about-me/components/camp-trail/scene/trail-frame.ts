@@ -2,9 +2,9 @@ import type { TrailContent } from '@/features/about-me/components/camp-trail/tra
 import { campScene } from './camp-scene';
 import { campWildlife } from './camp-wildlife';
 import { descentScene } from './descent-scene';
-import { clamp01, fixed, px } from './motion';
+import { clamp01, fixed, px, spriteCell } from './motion';
 import { moorScene } from './moor-scene';
-import { EMPTY_PANEL, PALETTE, type MascotPose, type Panel, type ScenePaint } from './scene-parts';
+import { EMPTY_PANEL, PALETTE, SPRITES, type MascotPose, type Panel, type ScenePaint } from './scene-parts';
 import { staircaseScene } from './staircase-scene';
 import type { Bindings, TrailState } from './trail-state';
 import { achievementBindings } from './achievements';
@@ -15,6 +15,7 @@ import { weather } from './weather';
 
 export type TrailActions = {
   readonly stokeFire: () => void;
+  readonly knockTent: () => void;
   readonly throwStoneAt: (bush: number) => void;
   readonly toggleDesk: () => void;
 };
@@ -71,6 +72,16 @@ const panelBindings = (panel: Panel, scene: ReturnType<typeof sceneAt>): Binding
   };
 };
 
+/** The walking cells (and the standing one) every walking sheet shares with the umbrella's. */
+const UNDER_THE_UMBRELLA = new Set([0, 1, 2].map(spriteCell));
+const CARRIES_NO_UMBRELLA: readonly string[] = [SPRITES.reactions, SPRITES.desk, SPRITES.coffee];
+
+/** In the rain, away from the camp, it walks under the umbrella; at the stops it shows its costume again. */
+const inTheRain = (pose: MascotPose): MascotPose =>
+  CARRIES_NO_UMBRELLA.includes(pose.sheet) || !UNDER_THE_UMBRELLA.has(pose.cell)
+    ? pose
+    : { ...pose, sheet: SPRITES.umbrella };
+
 /** The map at the top: a line `width` long (drawn in CampStage.astro), with a stop every `step` from `first`. */
 export const MAP = { width: 600, first: 20, step: 140 } as const;
 
@@ -99,13 +110,17 @@ export const trailFrame = (
 ): Bindings => {
   const T = state.T;
   const scene = sceneAt(T);
-  const camp = campScene(state, greeting);
+  const camp = campScene(state, greeting, content.grumbles);
   const parts: Record<Exclude<ReturnType<typeof sceneAt>, 'camp'>, ScenePaint> = {
     descent: descentScene(T, content.contributions, content.titles.contributions),
     staircase: staircaseScene(T, content.milestones, content.titles.timeline),
-    moor: moorScene(T, content.skills, content.titles, content.explainers, content.hasGitHub, { down: state.deskDown }),
+    moor: moorScene(T, content.skills, content.titles, content.explainers, content.hasGitHub, {
+      down: state.deskDown,
+      rain: state.raining,
+    }),
   };
   const current = scene === 'camp' ? { mascot: camp.mascot, panel: EMPTY_PANEL } : parts[scene];
+  const mascot = scene !== 'camp' && state.raining ? inTheRain(current.mascot) : current.mascot;
 
   return {
     ...camp.bindings,
@@ -114,11 +129,14 @@ export const trailFrame = (
     ...parts.staircase.bindings,
     ...parts.moor.bindings,
     ...weather(T, state.raining),
-    ...mascotBindings(current.mascot),
+    ...mascotBindings(mascot),
     ...panelBindings(current.panel, scene),
     ...mapBindings(T, content.stages, trailLength(content.hasGitHub)),
     ...achievementBindings(state.achievements),
     poke: () => actions.stokeFire(),
+    knock: () => actions.knockTent(),
+    // Puddles on the moor and wet steps on the staircase while it rains.
+    wetS: `opacity:${state.raining ? 1 : 0}`,
     hit0: () => actions.throwStoneAt(0),
     hit1: () => actions.throwStoneAt(1),
     desk: () => actions.toggleDesk(),

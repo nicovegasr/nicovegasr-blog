@@ -7,6 +7,8 @@ import {
   advance,
   initialTrailState,
   stokeFire,
+  knockTent,
+  stillRaining,
   throwStoneAt,
   toggleDesk,
   type Bindings,
@@ -30,6 +32,26 @@ const savedAchievements = (): AchievementId[] =>
     return id.startsWith('home/') && isAchievement(local) ? [local] : [];
   });
 
+/** The rain outlasts a reload: it only stops when the mascot is knocked out of the tent. */
+const RAIN_KEY = 'nicovegasr:camp-rain';
+
+const wasRaining = (): boolean => {
+  try {
+    return localStorage.getItem(RAIN_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+const keepRain = (raining: boolean) => {
+  try {
+    if (raining) localStorage.setItem(RAIN_KEY, '1');
+    else localStorage.removeItem(RAIN_KEY);
+  } catch {
+    // Storage off (private mode): the rain lasts the visit.
+  }
+};
+
 /**
  * Past the camp, a frame depends only on T: once the scroll has settled and nothing is playing
  * (rain, the wolf, an achievement notice), the next frame would be the same one.
@@ -44,7 +66,8 @@ const isStill = (state: TrailState, previousT: number, seconds: number): boolean
   state.achievements.toast === '';
 
 const start = (root: HTMLElement, stage: HTMLElement, content: TrailContent, roomy: MediaQueryList) => {
-  let state = initialTrailState(savedAchievements());
+  const fresh = initialTrailState(savedAchievements());
+  let state = wasRaining() ? stillRaining(fresh) : fresh;
   // The loop sleeps while the scene is still, and anything that can change it wakes it up.
   let sleeping = false;
   let previous = performance.now();
@@ -56,13 +79,16 @@ const start = (root: HTMLElement, stage: HTMLElement, content: TrailContent, roo
   };
   const act = (change: (current: TrailState) => TrailState) => {
     const before = state.achievements.unlocked;
+    const wet = state.raining;
     state = change(state);
     if (state.achievements.unlocked !== before)
       unlockAchievements(state.achievements.unlocked.map((id) => `home/${id}` as const));
+    if (state.raining !== wet) keepRain(state.raining);
     wake();
   };
   const actions: TrailActions = {
     stokeFire: () => act(stokeFire),
+    knockTent: () => act(knockTent),
     throwStoneAt: (bush) => act((current) => throwStoneAt(current, bush)),
     toggleDesk: () => act(toggleDesk),
   };

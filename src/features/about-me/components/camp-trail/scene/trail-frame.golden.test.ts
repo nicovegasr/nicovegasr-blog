@@ -5,7 +5,16 @@ import { expect, it } from 'vitest';
 import { LOCALES } from '@/i18n/locale';
 import { NO_ACTIONS, testTrailContent } from '../trail-content.fixture';
 import { trailFrame } from './trail-frame';
-import { advance, initialTrailState, stokeFire, throwStoneAt, toggleDesk, type TrailState } from './trail-state';
+import {
+  advance,
+  initialTrailState,
+  knockTent,
+  stillRaining,
+  stokeFire,
+  throwStoneAt,
+  toggleDesk,
+  type TrailState,
+} from './trail-state';
 import { trailLength } from './trail-timeline';
 
 /**
@@ -22,6 +31,7 @@ const camps: Record<string, TrailState> = {
   fire: stokeFire(stokeFire(stokeFire(initialTrailState()))),
   wolf: advance(throwStoneAt(initialTrailState(), 1), 1.3),
   desk: toggleDesk(initialTrailState()),
+  coffee: advance(Array.from({ length: 4 }).reduce<TrailState>(knockTent, stillRaining(initialTrailState())), 3),
 };
 
 const series = (): string[] =>
@@ -48,4 +58,5 @@ it('paints every frame of the trail as before', () => {
   const now = series();
   if (process.env.UPDATE_GOLDEN === '1') writeFileSync(GOLDEN, `${now.join('\n')}\n`);
   expect(now).toEqual(readFileSync(GOLDEN, 'utf8').trim().split('\n'));
-});
+  // Tens of thousands of frames: next to the rest of the suite they take longer than the default 5 s.
+}, 20_000);

@@ -36,6 +36,14 @@ import { STAGE } from '../scene/scene-parts';
       <path fill="#d6e8a8" data-a="d:pinesC"></path>
       <path stroke="#efe6d6" stroke-width="30" data-a="d:trailC"></path>
       <path stroke="#bfae92" stroke-width="3" data-a="d:stepsC"></path>
+      <path
+        class="wet"
+        stroke="#ffffff"
+        stroke-width="1.6"
+        stroke-dasharray="5 16"
+        data-a="d:stepsC"
+        data-s="wetS"
+      ></path>
       <path stroke="#d8ff3e" stroke-width="5" data-a="d:trailC;stroke-dasharray:lenC;stroke-dashoffset:offC"></path>
       <g fill="#e2ddd3">
         <path data-a="d:rocksC"></path>
@@ -57,6 +65,12 @@ import { STAGE } from '../scene/scene-parts';
 </div>
 
 <style>
+  /* The steps shine while it rains (scene/trail-frame.ts). */
+  .wet {
+    opacity: 0;
+    transition: opacity 1.2s;
+  }
+
   .scene {
     position: absolute;
     inset: 0;

@@ -1,7 +1,7 @@
 import { clamp01, ease, fixed, glide, lerp, polyline, placeAlong, px, spriteCell, walkCell, window01 } from './motion';
 import type { Point } from './motion';
 import { FEET, REACTION, SPRITES, STANDING, mascotPose, type MascotPose } from './scene-parts';
-import type { Bindings, TrailState } from './trail-state';
+import { ASLEEP_AFTER, type Bindings, type TrailState } from './trail-state';
 import { TRAIL, sceneAt } from './trail-timeline';
 
 /** The camp: the postcard the page opens on, with the fire, the rain and the tent. */
@@ -20,6 +20,8 @@ const CAMP = {
     [258, 648],
     [223, 628],
   ] as readonly Point[],
+  /** The last point of `toTheTent`: where it crawls in, and out again. */
+  tentDoor: [223, 628] as Point,
   /** The tent's flaps: their top, the bottom corners they close from and the doorstep they close along. */
   flapTop: [224, 549] as Point,
   flapLeft: [196, 621] as Point,
@@ -51,6 +53,24 @@ const RAIN = {
   lieDown: 0.85,
   asleep: 2,
 };
+
+/**
+ * Knocked out of the tent: the door opens, it crawls out grumpy, stretches, pours a coffee, drinks it
+ * and walks back to the fire, which catches again. Times are seconds since it gave up (state.wakeTime).
+ */
+const WAKE = {
+  crawl: 0.5,
+  stand: 1.4,
+  pour: 2.5,
+  drink: 3.6,
+  sip: 4.9,
+  walkFrom: 5.9,
+  /** Where it has its coffee, just outside the door. */
+  coffeeAt: [272, 652] as Point,
+};
+
+/** Cells of the coffee sheet. */
+const COFFEE = { grumpy: 0, crawling: 1, stretching: 2, pouring: 3, drinking: 4, awake: 5 } as const;
 
 type TentScene = { readonly mascot: MascotPose; readonly mask: boolean; readonly door: number };
 
@@ -121,12 +141,84 @@ const toTheTent = (from: { x: number; y: number }, rainTime: number): TentScene 
   };
 };
 
+/** Lying in the tent, as the rain left it (toTheTent): the top left of its cell and its scale. */
+const asleepInTheTent = { x: CAMP.tentDoor[0] - FEET.x - 24, y: CAMP.tentDoor[1] - FEET.y - 6, scale: 0.704 };
+
+const backToTheFire = polyline([
+  WAKE.coffeeAt,
+  [330, CAMP.frontOfFire],
+  [CAMP.atTheFire.x + FEET.x - 110, CAMP.frontOfFire],
+  [CAMP.atTheFire.x + FEET.x, CAMP.atTheFire.y + FEET.y],
+]);
+
+/** Seconds since it gave up at which it is back at the fire. */
+export const backAtTheFire = WAKE.walkFrom + backToTheFire.total / RAIN.speed;
+
+const outOfTheTent = (wakeTime: number): TentScene => {
+  const coffee = (cell: number) => ({ sheet: SPRITES.coffee, cell: spriteCell(cell), face: 1 as const });
+  const standing = { x: WAKE.coffeeAt[0] - FEET.x, y: WAKE.coffeeAt[1] - FEET.y, scale: 0.82 };
+  const door = 1 - ease(window01(wakeTime, 0, WAKE.crawl));
+
+  if (wakeTime < WAKE.crawl) {
+    return { mascot: mascotPose({ ...asleepInTheTent, ...coffee(COFFEE.grumpy), dim: 0.55 }), mask: true, door };
+  }
+  if (wakeTime < WAKE.stand) {
+    const out = ease(window01(wakeTime, WAKE.crawl, WAKE.stand - WAKE.crawl));
+    return {
+      mascot: mascotPose({
+        x: lerp(asleepInTheTent.x, standing.x - 10, out),
+        y: lerp(asleepInTheTent.y, standing.y, out),
+        scale: lerp(asleepInTheTent.scale, standing.scale, out),
+        dim: lerp(0.55, 1, out),
+        ...coffee(COFFEE.crawling),
+      }),
+      mask: out < 0.7,
+      door,
+    };
+  }
+  if (wakeTime < WAKE.walkFrom) {
+    const steps: readonly (readonly [from: number, cell: number])[] = [
+      [WAKE.stand, COFFEE.stretching],
+      [WAKE.pour, COFFEE.pouring],
+      [WAKE.drink, COFFEE.drinking],
+      [WAKE.sip, COFFEE.awake],
+    ];
+    const index = steps.findLastIndex(([from]) => wakeTime >= from);
+    const [from, cell] = steps[index] ?? steps[0]!;
+    const previous = index > 0 ? steps[index - 1]![1] : COFFEE.crawling;
+    const mix = ease(window01(wakeTime, from, 0.25));
+    return {
+      mascot: mascotPose({
+        ...standing,
+        ...coffee(previous),
+        ...(mix < 1 ? { next: { ...coffee(cell), mix } } : coffee(cell)),
+      }),
+      mask: false,
+      door: 0,
+    };
+  }
+  const walked = Math.min(backToTheFire.total, (wakeTime - WAKE.walkFrom) * RAIN.speed);
+  const place = placeAlong(backToTheFire, walked);
+  const there = walked >= backToTheFire.total;
+  return {
+    mascot: mascotPose({
+      x: place.x - FEET.x,
+      y: place.y - FEET.y,
+      scale: lerp(standing.scale, 1, walked / backToTheFire.total),
+      cell: there ? spriteCell(STANDING) : walkCell(walked / 20),
+    }),
+    mask: false,
+    door: 0,
+  };
+};
+
 const campMascot = (state: TrailState, greeting: string): TentScene => {
   const { T, fire, raining, rainTime } = state;
   const greetingScale = window01(state.clock, 0.8, 0.25) * (1 - window01(T, 3.6, 0.3));
   const firePose = raining && rainTime < RAIN.turn ? 4 : FIRE_POSES.find(([stoked]) => fire >= stoked)?.[1];
   const at = { x: CAMP.atTheFire.x + Math.max(0, fire - 3) * CAMP.stokeStep, y: CAMP.atTheFire.y };
 
+  if (state.wakeTime >= 0) return outOfTheTent(state.wakeTime);
   if (raining && rainTime >= RAIN.turn) return toTheTent(at, rainTime);
   return {
     mascot: mascotPose({
@@ -146,15 +238,38 @@ const flap = ([cornerX, cornerY]: Point, closed: number): string => {
   return `M${topX} ${topY} L${cornerX} ${cornerY} L${fixed(cornerX + closed, 1)} ${CAMP.doorstep} Z`;
 };
 
-export const campScene = (state: TrailState, greeting: string): { bindings: Bindings; mascot: MascotPose } => {
-  const { T, fire, raining, rainTime } = state;
+/** A knock shakes the door and the mascot mutters, a little crosser each time. */
+const knocked = (state: TrailState, grumbles: readonly string[]) => {
+  const fresh = state.knocks > 0 ? 1 - window01(state.knockTime, 0, 0.45) : 0;
+  const shown =
+    state.knocks > 0 ? window01(state.knockTime, 0.05, 0.15) * (1 - window01(state.knockTime, 2.2, 0.4)) : 0;
+  return {
+    shake: Math.sin(state.knockTime * 60) * 2.2 * fresh * Math.min(state.knocks, 3),
+    grumble: grumbles[Math.min(state.knocks, grumbles.length) - 1] ?? '',
+    shown,
+  };
+};
+
+export const campScene = (
+  state: TrailState,
+  greeting: string,
+  grumbles: readonly string[] = [],
+): { bindings: Bindings; mascot: MascotPose } => {
+  const { T, fire, raining, rainTime, wakeTime } = state;
   const atCamp = sceneAt(T) === 'camp';
   const gone = T >= TRAIL.campEnd;
-  const douse = raining ? clamp01(rainTime / 1.4) : 0;
+  const waking = wakeTime >= 0;
+  // Out when it rains; back once the mascot, coffee had, is at it again.
+  const douse = raining ? clamp01(rainTime / 1.4) : waking ? 1 - ease(window01(wakeTime, backAtTheFire, 1)) : 0;
+  const knock = knocked(state, grumbles);
+  // The rain thins out as it gets up, and the sun comes out for a moment.
+  const clearing = waking ? window01(wakeTime, 0, 1.6) : 0;
   const fireScale = (1 + 0.22 * fire) * (1 - douse);
   const pokeScale = Math.max(1, fireScale);
   const leaving = heroLeaving(T);
   const { mascot, mask, door } = campMascot(state, greeting);
+  // Only once it sleeps behind a closed door.
+  const knockable = raining && rainTime >= ASLEEP_AFTER && door >= 1 && atCamp;
   const doorClosing = ease(door);
 
   return {
@@ -163,18 +278,27 @@ export const campScene = (state: TrailState, greeting: string): { bindings: Bind
       sceneA: `opacity:${gone ? 0 : 1};visibility:${gone ? 'hidden' : 'visible'}`,
       // The hero text, the portrait and its links leave together.
       heroS: `opacity:${fixed(1 - leaving, 3)};transform:translateY(${px(-60 * leaving)})`,
-      smokeW: `opacity:${raining && rainTime > 1.4 ? 0 : 1}`,
+      // Doused, the fire keeps smouldering.
+      smokeW: `opacity:${(raining && rainTime > 1.4) || (waking && douse > 0.5) ? 0.4 : 1}`,
       fireS: `transform:scale(${fixed(fireScale, 3)});opacity:${fixed(1 - douse * 0.9)}`,
       pokeS:
         `left:${px(CAMP.fire.x - 40 * pokeScale)};top:${px(CAMP.fire.y - 70 * pokeScale)};` +
-        `width:${px(80 * pokeScale)};height:${px(76 * pokeScale)};cursor:${raining ? 'default' : 'pointer'}`,
+        `width:${px(80 * pokeScale)};height:${px(76 * pokeScale)};cursor:${raining || waking ? 'default' : 'pointer'}`,
       tentMaskS: `display:${mask && atCamp ? 'block' : 'none'}`,
-      flapS: `opacity:${door > 0 && atCamp ? 1 : 0}`,
+      flapS:
+        `opacity:${door > 0 && atCamp ? 1 : 0};transform-origin:${CAMP.flapTop[0]}px ${CAMP.doorstep}px;` +
+        `transform:rotate(${fixed(knock.shake)}deg)`,
       flapL: flap(CAMP.flapLeft, 28 * doorClosing),
       flapR: flap(CAMP.flapRight, -27 * doorClosing),
-      zzzS: `opacity:${door >= 1 && atCamp ? 1 : 0}`,
+      zzzS: `opacity:${door >= 1 && atCamp && knock.shown === 0 ? 1 : 0}`,
+      knockS: `display:${knockable ? 'block' : 'none'}`,
+      grumble: knock.grumble,
+      grumbleS: `opacity:${fixed(atCamp ? knock.shown : 0)};transform:translateX(-50%) scale(${fixed(0.6 + 0.4 * knock.shown)})`,
+      // Away from the camp the panel's text is on the left: the rain fades behind it.
+      rainS: `opacity:${fixed(raining ? 1 : 1 - clearing)};--text-fade:${sceneAt(T) === 'camp' ? 1 : 0.15}`,
+      sunS: `opacity:${fixed(waking ? clearing * (1 - window01(wakeTime, 3.5, 2.5)) : 0)}`,
       cueS: `opacity:${fixed(atCamp ? 1 - window01(T, 3.6, 0.35) : 0)}`,
-      rainVisible: raining && !gone,
+      rainVisible: raining || (waking && clearing < 1),
     },
   };
 };

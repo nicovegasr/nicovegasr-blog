@@ -16,6 +16,10 @@ export const SPRITES = {
   moose: `${CAMP_IMAGES}/alce.webp`,
   wolf: `${CAMP_IMAGES}/lobo.webp`,
   desk: `${CAMP_IMAGES}/nico-escritorio.webp`,
+  /** Walking in the rain under a yellow umbrella; same cells as the walk sheet, the last one with it closed. */
+  umbrella: `${CAMP_IMAGES}/nico-paraguas.webp`,
+  /** Knocked out of the tent: grumpy, crawling, stretching, pouring, drinking and awake. */
+  coffee: `${CAMP_IMAGES}/nico-cafe.webp`,
 } as const;
 
 const SKILL_COSTUMES = {

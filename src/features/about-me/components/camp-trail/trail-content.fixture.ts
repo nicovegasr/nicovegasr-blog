@@ -33,4 +33,9 @@ export const testTrailContent = (locale: Locale, hasGitHub = true): TrailContent
     hasGitHub,
   });
 
-export const NO_ACTIONS = { stokeFire: () => undefined, throwStoneAt: () => undefined, toggleDesk: () => undefined };
+export const NO_ACTIONS = {
+  stokeFire: () => undefined,
+  knockTent: () => undefined,
+  throwStoneAt: () => undefined,
+  toggleDesk: () => undefined,
+};

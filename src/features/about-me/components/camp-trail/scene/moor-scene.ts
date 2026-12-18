@@ -128,7 +128,7 @@ export const moorScene = (
   titles: Titles,
   explainers: AboutMeCopy['explainers'],
   hasGitHub: boolean,
-  desk: { readonly down: boolean } = { down: false },
+  desk: { readonly down: boolean; readonly rain?: boolean } = { down: false },
 ): ScenePaint => {
   const time = Math.max(0, T - TRAIL.moorWalkStart);
   const stroll = strollAt(time, hasGitHub);
@@ -143,7 +143,7 @@ export const moorScene = (
   const card =
     stop === undefined ? 0 : window01(stroll.stopTime, 0, 0.3) * (1 - window01(stroll.stopTime, MOOR.dwell - 0.3, 0.3));
   const board = window01(time, githubStart() + 1.4, 0.5);
-  const atDesk = hasGitHub ? deskPose(time, desk.down) : undefined;
+  const atDesk = hasGitHub ? deskPose(time, desk.down, desk.rain) : undefined;
 
   return {
     mascot: mascotPose({
@@ -153,7 +153,7 @@ export const moorScene = (
       face: atDesk?.face ?? 1,
       sheet:
         atDesk !== undefined
-          ? SPRITES.desk
+          ? atDesk.sheet
           : arrived
             ? SPRITES.reactions
             : area === undefined
@@ -171,7 +171,7 @@ export const moorScene = (
     }),
     panel: panelAt(time, stroll, skills, titles, hasGitHub),
     bindings: {
-      ...(hasGitHub ? deskBindings({ time, down: desk.down, camera }) : NO_DESK),
+      ...(hasGitHub ? deskBindings({ time, down: desk.down, camera, rain: desk.rain ?? false }) : NO_DESK),
       sceneD: `opacity:${fixed(window01(T, TRAIL.moorStart, 0.4), 3)};visibility:${T >= TRAIL.moorStart ? 'visible' : 'hidden'}`,
       worldD: `width:${worldWidth}px;transform:translateX(${px(-camera)})`,
       postsD: skills.map((skill, index) => ({

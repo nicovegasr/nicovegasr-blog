@@ -1,7 +1,8 @@
 ---
 // The end of the trail: my standing desk, next to the GitHub board. The mascot raises it and
 // starts typing; its keypad raises or lowers it (an achievement). Height and pose come from the
-// bindings (scene/desk.ts); only the static drawing lives here.
+// bindings (scene/desk.ts); only the static drawing lives here. In the rain an awning, rolled up
+// above the desk, unrolls first from the same keypad: its canvas drops, it drips from the edge, a puddle forms.
 interface Props {
   label: string;
 }
@@ -10,6 +11,18 @@ const { label } = Astro.props;
 ---
 
 <div class="desk" data-s="deskS">
+  <div class="awning" aria-hidden="true" data-s="awningS">
+    <span class="pole pole-left"></span>
+    <span class="pole pole-right"></span>
+    <div class="canvas" data-s="canvasS"></div>
+    <span class="roller"></span>
+    <div class="drips" data-s="dripS">
+      {Array.from({ length: 7 }, (_, index) => (
+        <span style={`left:${16 + index * 37}px;animation-delay:${-((index * 0.37) % 1)}s`} />
+      ))}
+    </div>
+    <span class="puddle" data-s="puddleS"></span>
+  </div>
   <div class="legs" data-s="deskLegsS">
     <span class="leg"></span>
     <span class="leg"></span>
@@ -26,6 +39,98 @@ const { label } = Astro.props;
     width: 260px;
     height: 720px;
     pointer-events: none;
+  }
+
+  .awning {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: none;
+    width: 260px;
+    height: 720px;
+  }
+
+  .pole {
+    position: absolute;
+    top: 306px;
+    width: 8px;
+    height: 279px;
+    border: 2px solid var(--camp-edge);
+    border-block-start: 0;
+    background: var(--camp-steel);
+  }
+
+  .pole-left {
+    left: 4px;
+  }
+
+  .pole-right {
+    right: 4px;
+  }
+
+  .roller {
+    position: absolute;
+    top: 300px;
+    left: -6px;
+    width: 272px;
+    height: 16px;
+    border: 2px solid var(--camp-edge);
+    border-radius: 8px;
+    background: #b7a94e;
+  }
+
+  /* The canvas, striped like the tent, and its scalloped edge. */
+  .canvas {
+    position: absolute;
+    top: 310px;
+    left: 0;
+    width: 260px;
+    height: 0;
+    border-inline: 2px solid var(--camp-edge);
+    background: repeating-linear-gradient(90deg, #b7a94e 0 32px, #f4ecd2 32px 64px);
+  }
+
+  .canvas::after {
+    position: absolute;
+    bottom: -13px;
+    left: -2px;
+    width: 260px;
+    height: 14px;
+    background:
+      radial-gradient(circle at 16px 0, #b7a94e 13px, var(--camp-edge) 13px 15px, transparent 15px) 0 0 / 64px 14px,
+      radial-gradient(circle at 16px 0, #f4ecd2 13px, var(--camp-edge) 13px 15px, transparent 15px) 32px 0 / 64px 14px;
+    background-repeat: repeat-x;
+    content: '';
+  }
+
+  .drips {
+    position: absolute;
+    left: 0;
+    width: 260px;
+    height: 300px;
+    opacity: 0;
+  }
+
+  .drips span {
+    position: absolute;
+    top: 10px;
+    width: 3px;
+    height: 9px;
+    border-radius: 0 0 3px 3px;
+    background: var(--camp-rain);
+    animation: ct-drip 1s cubic-bezier(0.5, 0, 1, 1) infinite;
+  }
+
+  .puddle {
+    position: absolute;
+    top: 594px;
+    left: 0;
+    opacity: 0;
+    transform-origin: 50% 50%;
+    width: 260px;
+    height: 12px;
+    border: 2px solid rgb(90 120 150 / 0.35);
+    border-radius: 50%;
+    background: rgb(150 180 210 / 0.3);
   }
 
   .top,

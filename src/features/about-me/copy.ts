@@ -17,10 +17,13 @@ const es = {
   projectsLink: 'Ver proyectos',
   stokeFire: 'Avivar el fuego',
   deskToggle: 'Subir o bajar la mesa',
+  knockTent: 'Llamar a la tienda',
+  grumbles: ['¿Mmm?', 'Cinco minutos más…', '¡Ya voy, ya voy!'],
   achievements: {
     unlocked: '¡Logro desbloqueado!',
     items: {
       heat: { icon: '🔥' },
+      coffee: { icon: '☕' },
       watcher: { icon: '👀' },
       desk: { icon: '💻' },
     },
@@ -99,10 +102,13 @@ const en: typeof es = {
   projectsLink: 'View projects',
   stokeFire: 'Stoke the fire',
   deskToggle: 'Raise or lower the desk',
+  knockTent: 'Knock on the tent',
+  grumbles: ['Hmm?', 'Five more minutes…', 'Okay, okay!'],
   achievements: {
     unlocked: 'Achievement unlocked!',
     items: {
       heat: { icon: '🔥' },
+      coffee: { icon: '☕' },
       watcher: { icon: '👀' },
       desk: { icon: '💻' },
     },

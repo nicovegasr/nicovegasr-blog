@@ -84,9 +84,21 @@ const GUSTS = [356, 404, 448, 590, 640, 694];
     <span>z</span>
     <span>z</span>
   </span>
+  <span class="grumble" aria-hidden="true" data-s="grumbleS">
+    <span data-t="grumble"></span>
+  </span>
+  <button type="button" class="knock" aria-label={copy.knockTent} data-on="click:knock" data-s="knockS"></button>
+  <div class="sun" aria-hidden="true" data-s="sunS"></div>
   <template data-for="coins" data-alias="k">
     <span class="coin" aria-hidden="true" data-s="k"></span>
   </template>
+
+  <div data-if="rainVisible" class="contents">
+    <div class="rain-layer" aria-hidden="true" data-s="rainS">
+      <div class="rain-shade"></div>
+      <div class="rain" data-s="rainHoleS"></div>
+    </div>
+  </div>
 
   <TrailPanel copy={copy} />
 
@@ -117,10 +129,6 @@ const GUSTS = [356, 404, 448, 590, 640, 694];
     ))}
   </div>
 
-  <div data-if="rainVisible" class="contents">
-    <div class="rain-shade" aria-hidden="true"></div>
-    <div class="rain" aria-hidden="true"></div>
-  </div>
   <div class="cue" data-s="cueS">
     <span>{copy.scrollCue}</span>
     <svg
@@ -403,10 +411,16 @@ const GUSTS = [356, 404, 448, 590, 640, 694];
     filter: blur(5px);
   }
 
+  .rain-layer,
   .rain-shade,
   .rain {
     position: absolute;
     pointer-events: none;
+  }
+
+  .rain-layer {
+    inset: 0;
+    overflow: hidden;
   }
 
   .rain-shade {
@@ -424,6 +438,65 @@ const GUSTS = [356, 404, 448, 590, 640, 694];
     );
     background-size: 120px 120px;
     animation: ct-rain 0.5s linear infinite;
+    /* Under the desk's awning it does not rain (scene/desk.ts opens the hole). */
+    /* And it fades behind the panel's text, so the text stays quiet. */
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / var(--text-fade, 1)) 480px, #000 640px), linear-gradient(#000 0 0);
+    mask-size:
+      100% 100%,
+      var(--hole-w, 0px) var(--hole-h, 0px);
+    mask-position:
+      0 0,
+      var(--hole-x, 0px) var(--hole-y, 0px);
+    mask-repeat: no-repeat;
+    mask-composite: subtract;
+  }
+
+  .grumble {
+    position: absolute;
+    top: 500px;
+    left: 226px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: var(--camp-outline);
+    color: #ffffff;
+    font: 700 14px var(--font-family-mono);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 50% 100%;
+  }
+
+  /* The door of the tent, while the mascot sleeps behind it. */
+  .knock {
+    position: absolute;
+    top: 548px;
+    left: 178px;
+    display: none;
+    width: 96px;
+    height: 80px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .knock:focus-visible {
+    outline: 3px solid var(--camp-ink);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  /* The sun breaks through for a moment when the rain stops. */
+  .sun {
+    position: absolute;
+    top: -260px;
+    right: -200px;
+    width: 900px;
+    height: 700px;
+    background: radial-gradient(closest-side, rgb(255 226 140 / 0.5), rgb(255 226 140 / 0.16) 55%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
   }
 
   .cue {
