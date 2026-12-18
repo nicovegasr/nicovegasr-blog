@@ -8,6 +8,7 @@ import {
   test,
   useDarkTheme,
 } from '../shared/lab-test';
+import { ACHIEVEMENTS } from '@/shared/achievements/catalogue';
 import { StoriesLab } from '../payment-simulation/stories-lab';
 
 test.describe('Level 1 · the queue', () => {
@@ -107,7 +108,9 @@ test.describe('Level 1 · the queue', () => {
     expect(await lab.runToStop()).toBe('lost');
     await expect(lab.dialog).toContainText('De perdidos al río');
     expect(await page.evaluate(() => localStorage.getItem('nicovegasr:achievements'))).toContain('async-chaos/brave');
-    await expect(page.getByRole('banner').getByRole('button', { name: /Logros/ })).toContainText('1/11');
+    await expect(page.getByRole('banner').getByRole('button', { name: /Logros/ })).toContainText(
+      `1/${ACHIEVEMENTS.length}`,
+    );
   });
 
   test('the walkthrough goes from RAM loss to a protected database and keeps the result', async ({ page }) => {

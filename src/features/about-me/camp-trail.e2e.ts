@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { buildPagePath } from '@/i18n/routes';
+import { ACHIEVEMENTS } from '@/shared/achievements/catalogue';
 import type { Locale } from '@/i18n/locale';
 import { MOOR, contactAt, trailLength } from '@/features/about-me/components/camp-trail/scene/trail-timeline';
 import { scrollShareAt } from '@/features/about-me/components/camp-trail/trail-scroll';
@@ -103,14 +104,14 @@ test('waking the wolf unlocks an achievement that the header keeps for the next 
   await page.goto('/');
   await expect(page.locator('[data-camp-trail]')).toHaveClass(/is-ready/);
   const badge = page.getByRole('banner').getByRole('button', { name: /Logros/ });
-  await expect(badge).toContainText('0/12');
+  await expect(badge).toContainText(`0/${ACHIEVEMENTS.length}`);
 
   await page.locator('[data-on="click:hit0"]').click({ force: true });
   await expect(page.getByRole('status')).toContainText('Observador');
-  await expect(badge).toContainText('1/12');
+  await expect(badge).toContainText(`1/${ACHIEVEMENTS.length}`);
 
   await page.reload();
-  await expect(badge).toContainText('1/12');
+  await expect(badge).toContainText(`1/${ACHIEVEMENTS.length}`);
   await badge.click();
   const panel = page.getByRole('region', { name: 'Logros' });
   await expect(panel).toBeVisible();
